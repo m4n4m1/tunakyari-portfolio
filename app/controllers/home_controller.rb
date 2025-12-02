@@ -1,6 +1,6 @@
 class HomeController < ApplicationController
   def home
-    @events = Event.order(time: :asc)  # 日付順に並べたい場合
-    @posts = Post.order(created_at: :asc)
+    @events = Event.within_one_week  
+    @posts = Post.created_within_24_hours
   end
 end
