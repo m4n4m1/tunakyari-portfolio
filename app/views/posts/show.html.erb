@@ -1,10 +1,72 @@
-<p style="color: green"><%= notice %></p>
+<% if notice.present? %>
+  <p style="color: green"><%= notice %></p>
+<% end %>
 
-<%= render @post %>
+<% if alert.present? %>
+  <p class="flash flash-alert"><%= alert %></p>
+<% end %>
 
-<div>
-  <%= link_to "Edit this post", edit_post_path(@post) %> |
-  <%= link_to "Back to posts", posts_path %>
+<div class="app-wrapper">
+  <!-- ヘッダー -->
+  <header class="app-header">
+    <div class="app-title">つなキャリ</div>
+  </header>
 
-  <%= button_to "Destroy this post", @post, method: :delete %>
+  <!-- 上部見出し -->
+  <div class="board-header">
+    <div class="board-title">投稿詳細</div>
+    <div class="board-caption">
+      投稿内容の確認と、投稿者への質問（デモ）を行うことができます。
+    </div>
+  </div>
+
+  <main class="content">
+    <!-- 投稿本体 -->
+    <%= render @post %>
+
+    <!-- 質問フォーム（デモ） -->
+    <%= render "question", post: @post %>
+
+    <!-- 編集・削除ボタン -->
+    <div class="form-actions" style="margin-top: 16px; display:flex; gap:8px;">
+      <%= link_to "この投稿を編集",
+                  edit_post_path(@post),
+                  class: "btn btn-primary",
+                  style: "flex:1; text-align:center;" %>
+
+      <%= button_to "この投稿を削除",
+                    @post,
+                    method: :delete,
+                    data: { turbo_confirm: "本当に削除しますか？" },
+                    class: "btn btn-danger",
+                    style: "flex:1; text-align:center;" %>
+    </div>
+
+    <!-- 一覧に戻るボタン（画面下） -->
+    <div class="form-actions" style="margin-top: 12px;">
+      <%= link_to "一覧に戻る",
+                  posts_path,
+                  class: "btn btn-secondary",
+                  style: "width:100%; text-align:center;" %>
+    </div>
+  </main>
 </div>
+
+<script>
+  document.addEventListener('turbo:load', () => {
+    const qBtn  = document.getElementById('question-submit');
+    const qText = document.getElementById('question-text');
+
+    if (!qBtn || !qText) return;
+
+    qBtn.addEventListener('click', () => {
+      const q = qText.value.trim();
+      if (!q) {
+        alert('質問内容を入力してください。');
+        return;
+      }
+      alert('質問を送信しました。（デモ動作：実際には送信されません）');
+      qText.value = '';
+    });
+  });
+</script>

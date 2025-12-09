@@ -1,16 +1,137 @@
-<p style="color: green"><%= notice %></p>
+<% if notice.present? %>
+  <p style="color: green"><%= notice %></p>
+<% end %>
 
-<% content_for :title, "Posts" %>
+<% if alert.present? %>
+  <p class="flash flash-alert"><%= alert %></p>
+<% end %>
 
-<h1>Posts</h1>
+<div class="app-wrapper">
+  <!-- ヘッダー -->
+  <header class="app-header">
+    <div class="app-title">つなキャリ</div>
+    <button id="bell" class="bell" aria-label="通知を開く">🔔</button>
+  </header>
 
-<div id="posts">
-  <% @posts.each do |post| %>
-    <%= render post %>
-    <p>
-      <%= link_to "Show this post", post %>
-    </p>
-  <% end %>
+  <!-- 上部見出し -->
+  <div class="board-header">
+    <div class="board-title">速報掲示板</div>
+    <div class="board-caption">
+      全ての掲示板は匿名で、投稿者の個人情報は一切表示されません。
+    </div>
+  </div>
+
+  <!-- 一覧画面 -->
+  <main id="board-screen" class="content">
+    <!-- 検索 -->
+    <div class="search-box">
+      <input id="search-input" type="text" placeholder="キーワードで検索">
+    </div>
+
+    <!-- 投稿一覧 -->
+    <div id="post-list">
+      <% @posts.each do |post| %>
+        <%= link_to post_path(post), class: "block", style: "text-decoration: none; color: inherit;" do %>
+          <%= render post %>
+        <% end %>
+      <% end %>
+
+      <% if @posts.empty? %>
+        <p class="empty-message">
+          まだ投稿がありません。右下の「＋」ボタンから最初の投稿をしてみましょう。
+        </p>
+      <% end %>
+    </div>
+  </main>
+
+  <!-- 右下の＋ボタン（新規投稿へ遷移） -->
+  <button id="fab" class="fab">＋</button>
 </div>
 
-<%= link_to "New post", new_post_path %>
+<!-- 通知ポップアップ -->
+<div id="notify-modal" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-title">お知らせ</div>
+    <div class="modal-text" style="text-align:left;">
+      ・現在、通知はありません。<br>
+      ・お気に入り企業をフォローすると、ここに新着情報が表示されます。
+    </div>
+    <div class="modal-buttons">
+      <button id="notify-close" class="modal-btn create" style="flex:1;">閉じる</button>
+    </div>
+  </div>
+</div>
+
+<!-- JS（画面切替や検索、Goodボタンなど） -->
+<script>
+  // Turbo Drive 対応版
+  document.addEventListener('turbo:load', () => {
+    const fab = document.getElementById('fab');
+    const bell = document.getElementById('bell');
+    const notifyModal = document.getElementById('notify-modal');
+    const notifyClose = document.getElementById('notify-close');
+    const searchInput = document.getElementById('search-input');
+    const postList = document.getElementById('post-list');
+
+    // ＋ボタン → new_post_path へ遷移
+    if (fab && !fab.dataset.bound) {
+      fab.addEventListener('click', () => {
+        window.location.href = "<%= new_post_path %>";
+      });
+      fab.dataset.bound = "true"; // 二重バインド防止
+    }
+
+    // 🔔ボタン → 通知ポップアップ
+    if (bell && notifyModal && !bell.dataset.bound) {
+      bell.addEventListener('click', () => {
+        notifyModal.style.display = 'flex';
+      });
+      bell.dataset.bound = "true";
+    }
+
+    if (notifyClose && notifyModal && !notifyClose.dataset.bound) {
+      notifyClose.addEventListener('click', () => {
+        notifyModal.style.display = 'none';
+      });
+      notifyModal.addEventListener('click', (e) => {
+        if (e.target === notifyModal) {
+          notifyModal.style.display = 'none';
+        }
+      });
+      notifyClose.dataset.bound = "true";
+    }
+
+    // 検索機能：カードのテキストを対象にフィルタ
+    if (searchInput && postList && !searchInput.dataset.bound) {
+      searchInput.addEventListener('input', () => {
+        const keyword = searchInput.value.toLowerCase();
+        const cards = postList.querySelectorAll('.card');
+
+        cards.forEach(card => {
+          const text = card.innerText.toLowerCase();
+          if (!keyword || text.includes(keyword)) {
+            card.style.display = '';
+          } else {
+            card.style.display = 'none';
+          }
+        });
+      });
+      searchInput.dataset.bound = "true";
+    }
+
+    // いいねボタンのクリック（簡易カウントアップのみ）
+    if (postList && !postList.dataset.bound) {
+      postList.addEventListener('click', (e) => {
+        const goodBtn = e.target.closest('.good-btn');
+        if (goodBtn) {
+          e.preventDefault();
+          e.stopPropagation();
+          const countSpan = goodBtn.querySelector('.good-count');
+          const current = parseInt(countSpan.textContent, 10) || 0;
+          countSpan.textContent = current + 1;
+        }
+      });
+      postList.dataset.bound = "true";
+    }
+  });
+</script>

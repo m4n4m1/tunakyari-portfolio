@@ -1,12 +1,37 @@
-<% content_for :title, "Editing post" %>
+<% content_for :title, "Edit post" %>
 
-<h1>Editing post</h1>
+<% if notice.present? %>
+  <p style="color: green"><%= notice %></p>
+<% end %>
 
-<%= render "form", post: @post %>
+<% if alert.present? %>
+  <p class="flash flash-alert"><%= alert %></p>
+<% end %>
 
-<br>
+<div class="app-wrapper">
+  <!-- ヘッダー -->
+  <header class="app-header">
+    <div class="app-title">つなキャリ</div>
+  </header>
 
-<div>
-  <%= link_to "Show this post", @post %> |
-  <%= link_to "Back to posts", posts_path %>
+  <!-- 上部見出し -->
+  <div class="board-header" style="margin:-4px 0 12px; border-bottom:none;">
+    <div class="board-title" style="font-size:17px;">投稿を編集</div>
+    <div class="board-caption">
+      内容を修正して「更新する」を押してください。
+    </div>
+  </div>
+
+  <!-- 投稿フォーム -->
+  <main class="content">
+    <%= render "form", post: @post %>
+
+    <!-- 一覧に戻るボタン（画面下） -->
+    <div class="form-actions" style="margin-top: 12px;">
+      <%= link_to "一覧に戻る",
+                  posts_path,
+                  class: "btn btn-secondary",
+                  style: "width:100%; text-align:center;" %>
+    </div>
+  </main>
 </div>

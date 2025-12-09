@@ -1,0 +1,347 @@
+/* ===== リセット & ベース ===== */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: "Segoe UI", sans-serif;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background: #F2F2F2;
+  display: flex;
+  justify-content: center;
+  padding: 16px;
+}
+
+/* ===== アプリ全体コンテナ ===== */
+.app-wrapper {
+  width: 100%;
+  max-width: 420px;
+  background: #FFFFFF;
+  border-radius: 6px;
+  overflow: hidden;           /* 中身だけスクロールさせるために必要 */
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  position: relative;
+  height: 100vh;              /* ★ 画面の高さに固定（スマホアプリ風） */
+  display: flex;
+  flex-direction: column;
+}
+
+/* ===== ヘッダー ===== */
+.app-header {
+  background: #87D5FF;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.app-title {
+  font-weight: 700;
+  font-size: 20px;
+}
+
+.bell {
+  position: absolute;
+  right: 16px;
+  font-size: 20px;
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 0;
+}
+
+/* ===== 上部見出し（掲示板タイトルなど） ===== */
+.board-header {
+  background: #F5F5F5;
+  text-align: center;
+  padding: 12px 8px 10px;
+  border-bottom: 1px solid #E0E0E0;
+}
+
+.board-title {
+  font-weight: 700;
+  font-size: 18px;
+  margin-bottom: 4px;
+}
+
+.board-caption {
+  font-size: 10px;
+  color: #888;
+}
+
+/* ===== メインコンテンツ部分 ===== */
+/* 投稿一覧・フォームなどが入る領域。画面内でだけスクロールさせる */
+.content {
+  flex: 1;                         /* ヘッダー以外の余白をすべて使う */
+  overflow-y: auto;                /* ★ 中身だけ縦スクロール */
+  padding: 16px 10px 80px;         /* 下にFABと戻るボタン分の余白 */
+  background: #F5F5F5;
+}
+
+/* ===== 検索ボックス ===== */
+.search-box {
+  width: 100%;
+  background: #FFFFFF;
+  border-radius: 6px;
+  padding: 6px 8px;
+  border: 1px solid #BDBDBD;
+  margin-bottom: 14px;
+}
+
+.search-box input {
+  width: 100%;
+  border: none;
+  outline: none;
+  font-size: 14px;
+}
+
+/* ===== カード（投稿） ===== */
+.card {
+  background: #FFFFFF;
+  border-radius: 10px;
+  padding: 10px 10px 8px;
+  border: 1px solid #E0E0E0;
+  margin: 10px 0;
+  font-size: 14px;
+  line-height: 1.6;
+  cursor: pointer;
+}
+
+.card-main {
+  margin-bottom: 6px;
+}
+
+.card-title {
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+
+.card-body {
+  font-size: 13px;
+  color: #555;
+}
+
+.card-company {
+  margin-top: 4px;
+  font-size: 12px;
+  color: #666;
+}
+
+.card-footer {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* ===== いいねボタン ===== */
+.good-btn {
+  border: none;
+  background: #F5F5F5;
+  border-radius: 16px;
+  padding: 3px 10px;
+  font-size: 12px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.good-btn:active {
+  transform: scale(0.96);
+}
+
+.good-count {
+  min-width: 10px;
+  text-align: right;
+}
+
+/* ===== 汎用ユーティリティ ===== */
+.hidden {
+  display: none;
+}
+
+/* ===== 右下の＋ボタン（Floating Action Button） ===== */
+.fab {
+  position: absolute;             /* ★ app-wrapper の右下に固定 */
+  right: 16px;
+  bottom: 16px;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: #87D5FF;
+  color: #fff;
+  font-size: 32px;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  z-index: 50;                    /* カードより前面に出す */
+}
+
+.fab:active {
+  transform: scale(0.96);
+}
+
+/* ===== モーダル（通知ポップアップ） ===== */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+
+.modal {
+  background: #FFFFFF;
+  border-radius: 10px;
+  padding: 20px 18px 16px;
+  width: 80%;
+  max-width: 320px;
+  text-align: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.modal-title {
+  font-weight: 700;
+  font-size: 16px;
+  margin-bottom: 8px;
+}
+
+.modal-text {
+  font-size: 13px;
+  color: #555;
+  margin-bottom: 16px;
+}
+
+.modal-buttons {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+
+.modal-btn {
+  flex: 1;
+  padding: 8px 0;
+  border-radius: 6px;
+  border: none;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.modal-btn.create {
+  background: #87D5FF;
+  color: #fff;
+}
+
+/* ===== フォーム共通 ===== */
+.form-group {
+  margin-bottom: 12px;
+}
+
+.form-label {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 4px;
+  display: block;
+}
+
+.form-input,
+.form-textarea {
+  width: 100%;
+  border-radius: 6px;
+  border: 1px solid #BDBDBD;
+  padding: 8px;
+  font-size: 13px;
+  outline: none;
+  background: #FFFFFF;
+}
+
+.form-textarea {
+  resize: vertical;
+  min-height: 120px;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.btn {
+  padding: 8px 14px;
+  font-size: 13px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+}
+
+.btn-secondary {
+  background: #E0E0E0;
+  color: #333;
+}
+
+.btn-primary {
+  background: #87D5FF;
+  color: #fff;
+}
+
+.btn-danger {
+  background: #FF6B6B;
+  color: #fff;
+}
+
+/* ===== フラッシュメッセージ ===== */
+.flash {
+  padding: 8px 10px;
+  border-radius: 4px;
+  margin-bottom: 10px;
+  font-size: 12px;
+}
+
+.flash-alert {
+  background: #ffebee;
+  color: #c62828;
+}
+
+/* ===== レスポンシブ ===== */
+@media screen and (max-width: 768px) {
+  body {
+    padding: 8px;
+  }
+  .app-wrapper {
+    max-width: 100%;
+    box-shadow: none;
+    border-radius: 0;
+  }
+  .app-title {
+    font-size: 18px;
+  }
+  .card {
+    font-size: 13px;
+    padding: 10px;
+  }
+  .search-box input {
+    font-size: 12px;
+  }
+}
+
+@media screen and (min-width: 1024px) {
+  body {
+    background: linear-gradient(180deg, #E8F7FF, #F2F2F2);
+  }
+  .app-wrapper {
+    max-width: 480px;
+    margin-top: 40px;
+  }
+}
