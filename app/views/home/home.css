@@ -44,20 +44,25 @@ section.bg-white:hover {
   transform: translateY(-2px);
 }
 
-.card-link {
-  display: block;
-  border: 1px solid #ccc;
-  border-radius: 10px;
-  padding: 20px;
-  text-decoration: none;
-  color: inherit;
-  background-color: #fff;
-  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-  transition: all 0.3s ease;
+.hover-card {
+  background: #A7A7A7;
+  border: 1px solid #D0D3D6;   /* グレーの枠線 */
+  border-radius: 12px;         /* 角丸 */
+  padding: 18px;
+  box-shadow: 0 1px 6px rgba(0,0,0,0.06),
+              0 0.5px 0 rgba(0,0,0,0.02);
+  transform: translateY(0);
+  transition:
+    box-shadow 0.22s cubic-bezier(.2,.9,.2,1),
+    transform 0.22s cubic-bezier(.2,.9,.2,1);
+  cursor: pointer;
 }
-.card-link:hover {
-  box-shadow: 0 12px 24px rgba(0,0,0,0.2);
-  transform: translateY(-6px);
+.hover-card:hover,
+.hover-card:focus,
+.hover-card:focus-within {
+  transform: translateY(-8px);
+  box-shadow: 0 12px 30px rgba(0,0,0,0.12),
+              0 2px 6px rgba(0,0,0,0.06);
 }
 
 /* --- お知らせエリア --- */
