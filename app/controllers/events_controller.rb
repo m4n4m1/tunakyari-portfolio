@@ -1,27 +1,28 @@
 class EventsController < ApplicationController
-  before_action :set_event, only: %i[ show edit update destroy ]
+  before_action :set_event, only: %i[ show edit update destroy toggle_interest ]
 
   # GET /events or /events.json
   def index
-    # 1. パラメータから日付を取得。なければ今日の日付を使用
+    # --- 日付の処理 ---
     @start_date = params[:start_date] ? Date.parse(params[:start_date]) : Date.today
-    
-    # 2. その週の月曜日を基準にする場合（日曜始まりなら :sunday）
-    # ここでは「基準日から1週間」を表示するため、そのままstart_dateを使います
     @end_date = @start_date + 6.days
-
-    # 3. 期間でフィルタリング
-    # timeカラムが日時(datetime)型であると仮定して、その日の00:00から最終日の23:59までを取得
+    
+    # 基本のイベント取得
     @events = Event.where(time: @start_date.beginning_of_day..@end_date.end_of_day)
 
-    # 既存のフィルタリング（対面/オンライン）がある場合はここに組み合わせます
-    if params[:filter] == 'online'
+    # --- フィルタリング処理 ---
+    case params[:filter]
+    when 'online'
       @events = @events.where(online: true)
-    elsif params[:filter] == 'in_person'
+    when 'in_person'
       @events = @events.where(online: false)
+    when 'interested'
+      # セッションから保存されたIDを取り出す（なければ空の配列）
+      interested_ids = session[:interested_events] || []
+      # そのIDに含まれるイベントだけを検索
+      @events = @events.where(id: interested_ids)
     end
-    
-    # 日付順に並び替え
+
     @events = @events.order(time: :asc)
   end
 
@@ -76,6 +77,26 @@ class EventsController < ApplicationController
     end
   end
 
+  # --- 新しく追加するアクション ---
+  def toggle_interest
+    # セッションの初期化
+    session[:interested_events] ||= []
+    event_id = @event.id
+
+    if session[:interested_events].include?(event_id)
+      # 既にある場合は削除（解除）
+      session[:interested_events].delete(event_id)
+      flash.now[:notice] = "「興味あり」を解除しました"
+    else
+      # ない場合は追加
+      session[:interested_events] << event_id
+      flash.now[:notice] = "「興味あり」に登録しました"
+    end
+
+    # 元の画面に戻る
+    redirect_back(fallback_location: events_path)
+  end
+
   private
     # Use callbacks to share common setup or constraints between actions.
     def set_event
@@ -84,6 +105,6 @@ class EventsController < ApplicationController
 
     # Only allow a list of trusted parameters through.
     def event_params
-      params.expect(event: [ :title, :body, :time, :online ])
+      params.expect(event: [ :title, :body, :time, :online, :place])
     end
 end
