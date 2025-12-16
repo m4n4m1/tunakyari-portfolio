@@ -1,9 +1,0 @@
-ja:
-  activerecord:
-    models:
-      event: "イベント"
-    attributes:
-      event:
-        title: "タイトル"
-        description: "説明"
-        Title:  "タイトル"
