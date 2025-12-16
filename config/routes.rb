@@ -1,5 +1,5 @@
 Rails.application.routes.draw do
-  devise_for :user2s
+  # devise_for :user2s
   resources :reports
   resources :posts
   resources :events
