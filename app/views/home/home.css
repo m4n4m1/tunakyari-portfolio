@@ -40,8 +40,29 @@ section.bg-white {
 }
 
 section.bg-white:hover {
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  background: #c6c6c6;
   transform: translateY(-2px);
+}
+
+.hover-card {
+  background: #A7A7A7;
+  border: 1px solid #D0D3D6;   /* グレーの枠線 */
+  border-radius: 12px;         /* 角丸 */
+  padding: 18px;
+  box-shadow: 0 1px 6px rgba(0,0,0,0.06),
+              0 0.5px 0 rgba(0,0,0,0.02);
+  transform: translateY(0);
+  transition:
+    box-shadow 0.22s cubic-bezier(.2,.9,.2,1),
+    transform 0.22s cubic-bezier(.2,.9,.2,1);
+  cursor: pointer;
+}
+.hover-card:hover,
+.hover-card:focus,
+.hover-card:focus-within {
+  transform: translateY(-8px);
+  box-shadow: 0 12px 30px rgba(0,0,0,0.12),
+              0 2px 6px rgba(0,0,0,0.06);
 }
 
 /* --- お知らせエリア --- */

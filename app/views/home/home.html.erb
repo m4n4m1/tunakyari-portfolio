@@ -51,27 +51,27 @@
                     </h2>
 
                     <% @events.each do |event| %>
-                        <a href=<%= event_path(event) %>>
-                        <div class="event-card">
-                            <h3><%= event.title %></h3>
-                            <p><%= event.body %></p>
-                            
-                            <p>
-                                <strong>開催日時:</strong>
-                                <%= event.time.strftime('%Y/%m/%d %H:%M') if event.time.present? %>
-                            </p>
+                        <a href=<%= event_path(event) %> class="hover-card block rounded-xl border border-gray-200 p-4 transition transform hover:-translate-y-1 hover:shadow-xl">
+                            <div>
+                                <h3><%= event.title %></h3>
+                                <p><%= event.body %></p>
 
-                            <p>
-                                <strong>オンライン開催:</strong>
-                                <%= event.online ? "はい" : "いいえ" %>
-                            </p>
+                                <p>
+                                    <strong>開催日時:</strong>
+                                    <%= event.time.strftime('%Y/%m/%d %H:%M') if event.time.present? %>
+                                </p>
 
-                            <small>作成日: <%= event.created_at.strftime('%Y/%m/%d %H:%M') %></small> |
-                            <small>更新日: <%= event.updated_at.strftime('%Y/%m/%d %H:%M') %></small>
-                        </div>
-                        <hr>
+                                <p>
+                                    <strong>オンライン開催:</strong>
+                                    <%= event.online ? "はい" : "いいえ" %>
+                                </p>
+
+                                <small>作成日: <%= event.created_at.strftime('%Y/%m/%d %H:%M') %></small> |
+                                <small>更新日: <%= event.updated_at.strftime('%Y/%m/%d %H:%M') %></small>
+                            </div>
+                        </a>
                     <% end %>
-                    </a>
+
                 </section>
 
                 <!-- 選考速報の新着投稿 -->
@@ -82,8 +82,7 @@
                     </h2>
                     
                     <% @posts.each do |post| %>
-                        <a href=<%=post_path(post) %>>
-                        <div class="post-card">
+                        <a href=<%=post_path(post)%> class="hover-card block rounded-xl border border-gray-200 p-4 transition transform hover:-translate-y-1 hover:shadow-xl">
                             <h3><%= post.title %></h3>
                             <p><%= post.body %></p>
 
@@ -94,10 +93,8 @@
 
                             <small>作成日: <%= post.created_at.strftime('%Y/%m/%d %H:%M') %></small> |
                             <small>更新日: <%= post.updated_at.strftime('%Y/%m/%d %H:%M') %></small>
-                        </div>
-                        <hr>
+                        </a>
                     <% end %>
-                    </a>
                 </section>
             </div>
         </div>
