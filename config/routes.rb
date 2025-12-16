@@ -18,4 +18,9 @@ Rails.application.routes.draw do
   # root "posts#index"
 
   get "/login", to: "users#login"
+
+  get "/career", to: "career_center#career_center"
+  #ホームへのルート
+  get "/", to: "home#home"
+
 end

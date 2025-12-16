@@ -22,6 +22,11 @@
   </div>
 
   <div>
+    <%= form.label :place, style: "display: block" %>
+    <%= form.text_field :place %>
+  </div>
+
+  <div>
     <%= form.label :time, style: "display: block" %>
     <%= form.datetime_field :time %>
   </div>
@@ -30,6 +35,7 @@
     <%= form.label :online, style: "display: block" %>
     <%= form.checkbox :online %>
   </div>
+
 
   <div>
     <%= form.submit %>
