@@ -1,11 +1,60 @@
-<% content_for :title, "New user" %>
 
-<h1>New user</h1>
 
-<%= render "form", user: @user %>
 
-<br>
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>島大キャリアナビ (テスト版)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* スムーズな画面遷移のための基本的なスタイル */
+        .screen {
+            display: none;
+        }
+        .screen.active {
+            display: block;
+        }
+        body {
+            overscroll-behavior-y: contain; /* スワイプでの「戻る」を無効化 */
+        }
+    </style>
+</head>
+<body class="bg-gray-100">
 
-<div>
-  <%= link_to "Back to users", users_path %>
-</div>
+    <div id="app-container" class="max-w-md mx-auto bg-white min-h-screen relative">
+        <div id="login" class="screen active">
+            <div class="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center p-4">
+                <div class="bg-white rounded-2xl shadow-xl p-8 w-full max-w-md">
+                    <div class="text-center mb-8">
+                        
+                        <h1 class="text-2xl font-bold text-gray-800 mb-2">新規登録</h1>
+                        <p class="text-gray-600 text-sm">メールアドレス・パスワードを入力</p>
+                    </div>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">メールアドレス</label>
+                            <input type="text" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="メールアドレスを入力">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">パスワード</label>
+                            <input type="password" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="パスワードを入力">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">パスワード再入力</label>
+                            <input type="text" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="パスワード再入力">
+                        </div>
+                        <button id="login-button" class="w-full bg-blue-600 text-white py-3 rounded-lg font-medium hover:bg-blue-700 transition-colors">
+                            登録
+                        </button>
+                    </div>
+                    <div class="mt-6 text-center">
+                        <%= link_to "すでにアカウントをお持ちの方はこちら", users_path,
+                        class: "text-blue-600 hover:text-blue-800" %>
+                    </div>
+                    
+                </div>
+            </div>
+        </div>
