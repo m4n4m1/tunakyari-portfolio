@@ -17,11 +17,10 @@ Rails.application.routes.draw do
   # Defines the root path route ("/")
   # root "posts#index"
 
-  get "/login", to: "users#login"
+  get "/home", to: "home#home"
 
   get "/career", to: "career_center#career_center"
-  #ホームへのルート
-  root "home#home"
-  get "/", to: "home#home"
+
+  get "/", to: "users#index"
 
 end
