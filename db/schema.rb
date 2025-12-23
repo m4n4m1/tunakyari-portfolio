@@ -22,14 +22,6 @@ ActiveRecord::Schema[8.0].define(version: 2025_11_25_075728) do
     t.string "place"
   end
 
-  create_table "markers", force: :cascade do |t|
-    t.string "title"
-    t.float "lat"
-    t.float "lon"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-  end
-
   create_table "posts", force: :cascade do |t|
     t.string "title"
     t.string "body"
