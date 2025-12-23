@@ -2,7 +2,12 @@ Rails.application.routes.draw do
   # devise_for :user2s
   resources :reports
   resources :posts
-  resources :events
+  resources :events do
+    member do 
+      post :toggle_interest
+    end
+  end
+
   resources :users
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
