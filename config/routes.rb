@@ -26,6 +26,7 @@ Rails.application.routes.draw do
 
   get "/career", to: "career_center#career_center"
   #ホームへのルート
+  root "home#home"
   get "/", to: "home#home"
 
 end
