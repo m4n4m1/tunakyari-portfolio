@@ -1,0 +1,172 @@
+:root {
+  --tg-primary: #2563eb;     /* Tailwind blue-600 */
+  --tg-green: #16a34a;       /* green-600 */
+  --tg-orange: #ea580c;      /* orange-600 */
+  --tg-gray: #6b7280;        /* gray-500 */
+  --tg-bg: #f9fafb;
+  --tg-radius: 12px;
+  --tg-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+/* 全体 */
+html, body {
+  height: 100%;
+  background-color: var(--tg-bg);
+  font-family: "Noto Sans JP", "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* コンテナ（画面中央寄せ） */
+.screen {
+  max-width: 450px;
+  margin: 0 auto;
+}
+
+/* 通知ボタンのフォーカスなど */
+button[aria-label="通知"] {
+  transition: background-color 0.15s ease;
+}
+button[aria-label="通知"]:focus {
+  outline: 3px solid rgba(37, 99, 235, 0.25);
+  outline-offset: 2px;
+}
+
+/* --- カード共通設定 --- */
+section.bg-white {
+  border-radius: var(--tg-radius);
+  box-shadow: var(--tg-shadow);
+  border: 1px solid #e5e7eb;
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+section.bg-white:hover {
+  background: #c6c6c6;
+  transform: translateY(-2px);
+}
+
+.hover-card {
+  background: #A7A7A7;
+  border: 1px solid #D0D3D6;   /* グレーの枠線 */
+  border-radius: 12px;         /* 角丸 */
+  padding: 18px;
+  box-shadow: 0 1px 6px rgba(0,0,0,0.06),
+              0 0.5px 0 rgba(0,0,0,0.02);
+  transform: translateY(0);
+  transition:
+    box-shadow 0.22s cubic-bezier(.2,.9,.2,1),
+    transform 0.22s cubic-bezier(.2,.9,.2,1);
+  cursor: pointer;
+}
+.hover-card:hover,
+.hover-card:focus,
+.hover-card:focus-within {
+  transform: translateY(-8px);
+  box-shadow: 0 12px 30px rgba(0,0,0,0.12),
+              0 2px 6px rgba(0,0,0,0.06);
+}
+
+/* --- お知らせエリア --- */
+#notice-heading i {
+  color: var(--tg-primary);
+}
+
+#notice-heading + div {
+  background-color: #eff6ff; /* blue-50 */
+  border-left: 4px solid var(--tg-primary);
+}
+
+#notice-heading + div p:first-child {
+  font-weight: 600;
+}
+
+/* --- イベント一覧 --- */
+#home-events-list > div {
+  border: 1px solid #e5e7eb;
+  background: white;
+  border-radius: 10px;
+  padding: 0.75rem 1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  transition: box-shadow 0.15s ease, transform 0.15s ease;
+  animation: fadeInUp 0.25s ease both;
+}
+
+#home-events-list > div:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--tg-shadow);
+}
+
+/* イベントの右側日時 */
+#home-events-list > div > div:last-child {
+  min-width: 7rem;
+  text-align: right;
+  color: #9ca3af;
+  font-size: 0.85rem;
+}
+
+/* --- 投稿一覧 --- */
+#home-posts-list > div {
+  border-radius: 8px;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+  animation: fadeInUp 0.25s ease both;
+}
+
+#home-posts-list > div:hover {
+  background-color: #f9fafb;
+  transform: translateY(-2px);
+}
+
+/* 「詳しく見る」ボタン */
+#home-posts-list button {
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  padding: 0.25rem 0.5rem;
+  color: var(--tg-primary);
+  transition: background-color 0.15s ease;
+}
+
+#home-posts-list button:hover {
+  background-color: rgba(37, 99, 235, 0.1);
+}
+
+/* --- アニメーション --- */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* --- ダークモード対応 --- */
+.dark body {
+  background-color: #0f172a;
+  color: #e6eef8;
+}
+.dark section.bg-white {
+  background-color: #1e293b;
+  border-color: #334155;
+}
+.dark #home-posts-list button {
+  color: #60a5fa;
+}
+
+/* --- スマホ調整 --- */
+@media (max-width: 450px) {
+  #home-events-list > div,
+  #home-posts-list > div {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  #home-events-list > div > div:last-child {
+    text-align: left;
+    margin-top: 6px;
+  }
+}

@@ -10,7 +10,8 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_11_25_063458) do
+ActiveRecord::Schema[8.0].define(version: 2025_11_25_075728) do
+  
   create_table "events", force: :cascade do |t|
     t.string "title"
     t.string "body"
@@ -18,6 +19,7 @@ ActiveRecord::Schema[8.0].define(version: 2025_11_25_063458) do
     t.boolean "online"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "place"
   end
 
   create_table "markers", force: :cascade do |t|

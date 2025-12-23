@@ -1,12 +1,19 @@
 Rails.application.routes.draw do
-  resources :markers
+  # devise_for :user2s
   resources :reports
+  #add
+  resources :markers
   
   resources :posts do
     get 'submitted', on: :collection
   end
+  # add_end
+  resources :events do
+    member do 
+      post :toggle_interest
+    end
+  end
 
-  resources :events
   resources :users
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
@@ -20,6 +27,13 @@ Rails.application.routes.draw do
 
   # Defines the root path route ("/")
   # root "posts#index"
+
+  get "/login", to: "users#login"
+
   get "/career", to: "career_center#career_center"
+  #ホームへのルート
+  root "home#home"
+  get "/", to: "home#home"
+
 end
 
