@@ -1,8 +1,17 @@
 Rails.application.routes.draw do
   # devise_for :user2s
   resources :reports
-  resources :posts
-  resources :events
+  
+  resources :posts do
+    get 'submitted', on: :collection
+  end
+  
+  resources :events do
+    member do 
+      post :toggle_interest
+    end
+  end
+
   resources :users
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
@@ -24,3 +33,4 @@ Rails.application.routes.draw do
   get "/", to: "users#index"
 
 end
+

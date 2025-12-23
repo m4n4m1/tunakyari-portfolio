@@ -11,6 +11,7 @@
 # It's strongly recommended that you check this file into your version control system.
 
 ActiveRecord::Schema[8.0].define(version: 2025_11_25_075728) do
+  
   create_table "events", force: :cascade do |t|
     t.string "title"
     t.string "body"
