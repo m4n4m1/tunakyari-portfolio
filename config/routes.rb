@@ -1,13 +1,11 @@
 Rails.application.routes.draw do
   # devise_for :user2s
   resources :reports
-  #add
-  resources :markers
   
   resources :posts do
     get 'submitted', on: :collection
   end
-  # add_end
+  
   resources :events do
     member do 
       post :toggle_interest
