@@ -1,7 +1,11 @@
 Rails.application.routes.draw do
   # devise_for :user2s
   resources :reports
-  resources :posts
+  
+  resources :posts do
+    get 'submitted', on: :collection
+  end
+  
   resources :events do
     member do 
       post :toggle_interest
@@ -30,3 +34,4 @@ Rails.application.routes.draw do
   get "/", to: "home#home"
 
 end
+
