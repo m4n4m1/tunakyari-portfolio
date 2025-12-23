@@ -1,0 +1,11 @@
+<% content_for :title, "New marker" %>
+
+<h1>New marker</h1>
+
+<%= render "form", marker: @marker %>
+
+<br>
+
+<div>
+  <%= link_to "Back to markers", markers_path %>
+</div>

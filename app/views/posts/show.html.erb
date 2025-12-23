@@ -1,10 +1,62 @@
-<p style="color: green"><%= notice %></p>
+<% content_for :title, @post.title %>
 
-<%= render @post %>
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title><%= @post.title %> - 島大キャリアナビ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-gray-100">
+  <div class="max-w-md mx-auto bg-white min-h-screen pb-20">
+    <!-- ヘッダー -->
+    <div class="bg-white shadow-sm p-4 flex items-center space-x-3 sticky top-0 z-10">
+      <%= link_to posts_path, class: "p-1 rounded-full hover:bg-gray-100 transition-colors" do %>
+        <svg class="w-6 h-6 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+        </svg>
+      <% end %>
+      <h1 class="text-base font-bold text-gray-800 flex-1 truncate"><%= @post.title %></h1>
+    </div>
 
-<div>
-  <%= link_to "Edit this post", edit_post_path(@post) %> |
-  <%= link_to "Back to posts", posts_path %>
+    <div class="p-4">
+      <!-- 本文カード -->
+      <div class="bg-gray-50 border border-gray-200 rounded-2xl p-5 shadow-sm">
+        <p class="text-gray-800 whitespace-pre-wrap leading-relaxed"><%= @post.body %></p>
+      </div>
+    </div>
 
-  <%= button_to "Destroy this post", @post, method: :delete %>
-</div>
+    <!-- 下タブナビ -->
+    <div class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white border-t border-gray-200 px-4 py-2">
+      <div class="flex justify-around">
+        <a href="#" class="flex flex-col items-center py-2 px-3 rounded-lg transition-colors text-gray-600">
+          <i data-lucide="home" class="w-6 h-6 mb-1"></i>
+          <span class="text-xs">ホーム</span>
+        </a>
+        <a href="#" class="flex flex-col items-center py-2 px-3 rounded-lg transition-colors text-gray-600">
+          <i data-lucide="calendar" class="w-6 h-6 mb-1"></i>
+          <span class="text-xs">イベント</span>
+        </a>
+        <%= link_to posts_path, class: "flex flex-col items-center py-2 px-3 rounded-lg transition-colors text-blue-600 bg-blue-50" do %>
+          <i data-lucide="message-square" class="w-6 h-6 mb-1"></i>
+          <span class="text-xs">掲示板</span>
+        <% end %>
+        <a href="#" class="flex flex-col items-center py-2 px-3 rounded-lg transition-colors text-gray-600">
+          <i data-lucide="file-text" class="w-6 h-6 mb-1"></i>
+          <span class="text-xs">報告書</span>
+        </a>
+        <a href="#" class="flex flex-col items-center py-2 px-3 rounded-lg transition-colors text-gray-600">
+          <i data-lucide="building-2" class="w-6 h-6 mb-1"></i>
+          <span class="text-xs">キャリア</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    lucide.createIcons();
+  </script>
+</body>
+</html>

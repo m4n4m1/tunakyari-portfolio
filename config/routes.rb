@@ -1,6 +1,11 @@
 Rails.application.routes.draw do
+  resources :markers
   resources :reports
-  resources :posts
+  
+  resources :posts do
+    get 'submitted', on: :collection
+  end
+
   resources :events
   resources :users
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
@@ -17,3 +22,4 @@ Rails.application.routes.draw do
   # root "posts#index"
   get "/career", to: "career_center#career_center"
 end
+
