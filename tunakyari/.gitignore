@@ -1,0 +1,65 @@
+# =====================================================
+# GitHub + Rails + Docker 向け .gitignore
+# =====================================================
+# 参考: https://github.com/github/gitignore/blob/main/Rails.gitignore
+
+# === Bundler / Ruby ===
+/.bundle
+/vendor/bundle
+*.rbc
+.byebug_history
+.rspec
+
+# === 環境変数 ===
+/.env
+/.env.*
+.envrc
+
+# === ログ・一時ファイル ===
+/log/*
+!/log/.keep
+/tmp/*
+!/tmp/.keep
+/tmp/pids/*
+!/tmp/pids/
+!/tmp/pids/.keep
+
+# === ストレージ（開発時のアップロードデータなど） ===
+/storage/*
+!/storage/.keep
+/tmp/storage/*
+!/tmp/storage/
+!/tmp/storage/.keep
+
+# === DB / SQLite ===
+*.sqlite3
+*.sqlite3-journal
+
+# === アセット類 ===
+/public/assets
+/public/packs
+/public/packs-test
+
+# === 機密情報 ===
+/config/master.key
+/config/credentials.yml.enc
+
+# === OS・エディタ依存 ===
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.idea/
+.vscode/
+*.sublime*
+*.iml
+
+# === Docker関連 ===
+.dockerignore
+docker-compose.yml:Zone.Identifier
+Dockerfile:Zone.Identifier
+*:Zone.Identifier
+
+# === カバレッジやビルド成果物 ===
+coverage/
+spec/examples.txt

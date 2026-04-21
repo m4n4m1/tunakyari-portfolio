@@ -1,0 +1,86 @@
+<% content_for :title, "Post submitted" %>
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>投稿完了 - 島大キャリアナビ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-gray-100">
+  <div class="max-w-md mx-auto bg-white min-h-screen pb-20">
+    <!-- ヘッダー -->
+    <div class="bg-white shadow-sm p-4 flex items-center space-x-3 sticky top-0 z-10">
+      <%= link_to posts_path, class: "p-1 rounded-full hover:bg-gray-100 transition-colors" do %>
+        <svg class="w-6 h-6 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+        </svg>
+      <% end %>
+      <h1 class="text-base font-bold text-gray-800 flex-1">投稿完了</h1>
+    </div>
+
+    <!-- 本文 -->
+    <div class="p-4">
+      <div class="bg-gray-50 border border-gray-200 rounded-2xl p-6 text-center shadow-sm">
+        <!-- チェックアイコン -->
+        <div class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-blue-50">
+          <svg class="h-6 w-6 text-blue-600" viewBox="0 0 24 24" fill="none">
+            <path
+              d="M9.5 16.5L5.75 12.75L7.16 11.34L9.5 13.68L16.84 6.34L18.25 7.75L9.5 16.5Z"
+              fill="currentColor" />
+          </svg>
+        </div>
+
+        <p class="text-lg font-semibold text-gray-900">
+          投稿が完了しました 🎉
+        </p>
+        <p class="mt-2 text-sm text-gray-500">
+          投稿内容は「投稿一覧」からいつでも確認できます。
+        </p>
+
+        <div class="mt-6 space-y-3">
+          <%= link_to "投稿一覧へ戻る",
+                      posts_path,
+                      class: "block w-full text-center bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-lg text-sm transition-colors" %>
+
+          <%= link_to "もう一件投稿する",
+                      new_post_path,
+                      class: "block w-full text-center border border-gray-300 py-2 text-sm font-medium text-gray-700 rounded-lg hover:bg-gray-50 transition-colors" %>
+        </div>
+      </div>
+    </div>
+
+    <!-- 下タブナビ -->
+    <div class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white border-t border-gray-200 px-4 py-2">
+      <div class="flex justify-around">
+        <a href="#" class="flex flex-col items-center py-2 px-3 rounded-lg transition-colors text-gray-600">
+          <i data-lucide="home" class="w-6 h-6 mb-1"></i>
+          <span class="text-xs">ホーム</span>
+        </a>
+        <a href="#" class="flex flex-col items-center py-2 px-3 rounded-lg transition-colors text-gray-600">
+          <i data-lucide="calendar" class="w-6 h-6 mb-1"></i>
+          <span class="text-xs">イベント</span>
+        </a>
+        <%= link_to posts_path, class: "flex flex-col items-center py-2 px-3 rounded-lg transition-colors text-blue-600 bg-blue-50" do %>
+          <i data-lucide="message-square" class="w-6 h-6 mb-1"></i>
+          <span class="text-xs">掲示板</span>
+        <% end %>
+        <a href="#" class="flex flex-col items-center py-2 px-3 rounded-lg transition-colors text-gray-600">
+          <i data-lucide="file-text" class="w-6 h-6 mb-1"></i>
+          <span class="text-xs">報告書</span>
+        </a>
+        <a href="#" class="flex flex-col items-center py-2 px-3 rounded-lg transition-colors text-gray-600">
+          <i data-lucide="building-2" class="w-6 h-6 mb-1"></i>
+          <span class="text-xs">キャリア</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    lucide.createIcons();
+  </script>
+</body>
+</html>
