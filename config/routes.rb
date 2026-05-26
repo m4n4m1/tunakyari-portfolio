@@ -2,8 +2,16 @@ Rails.application.routes.draw do
   # devise_for :user2s
   resources :reports
   resources :posts
-  resources :events
+  
+  # eventsのリソース設定をブロックに変更し、toggle_interestを追加
+  resources :events do
+    member do
+      post :toggle_interest
+    end
+  end
+
   resources :users
+  
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
@@ -16,6 +24,7 @@ Rails.application.routes.draw do
 
   # Defines the root path route ("/")
   # root "posts#index"
+<<<<<<< HEAD
 
   get "/login", to: "users#login"
 
@@ -24,3 +33,6 @@ Rails.application.routes.draw do
   get "/", to: "home#home"
 
 end
+=======
+end
+>>>>>>> origin/main

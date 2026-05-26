@@ -10,7 +10,11 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
+<<<<<<< HEAD
 ActiveRecord::Schema[8.0].define(version: 2025_12_02_072614) do
+=======
+ActiveRecord::Schema[8.0].define(version: 2025_11_25_075728) do
+>>>>>>> origin/main
   create_table "events", force: :cascade do |t|
     t.string "title"
     t.string "body"
@@ -18,6 +22,16 @@ ActiveRecord::Schema[8.0].define(version: 2025_12_02_072614) do
     t.boolean "online"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "place"
+  end
+
+  create_table "interests", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.integer "event_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["event_id"], name: "index_interests_on_event_id"
+    t.index ["user_id"], name: "index_interests_on_user_id"
   end
 
   create_table "posts", force: :cascade do |t|
@@ -57,4 +71,7 @@ ActiveRecord::Schema[8.0].define(version: 2025_12_02_072614) do
     t.datetime "updated_at", null: false
     t.string "password_digest"
   end
-end
+
+  add_foreign_key "interests", "events"
+  add_foreign_key "interests", "users"
+  end
