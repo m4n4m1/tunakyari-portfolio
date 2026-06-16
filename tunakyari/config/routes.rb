@@ -30,6 +30,9 @@ Rails.application.routes.draw do
 
   get "/career", to: "career_center#career_center"
 
+  # 就活ロードマップ画面
+  get "/career/roadmap", to: "career_center#roadmap"
+
   get "/", to: "users#index"
 
 end
