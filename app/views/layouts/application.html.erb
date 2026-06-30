@@ -27,7 +27,7 @@
       <%= yield %>
     </main>
 
-    <% unless controller_name == "sessions" %>
+    <% unless controller_name == "sessions"|| controller_name == "registrations" %>
     <%= render "shared/footer_tabs" %>
     <% end %>
     <script src="https://unpkg.com/lucide@latest"></script>
