@@ -1,24 +1,40 @@
 # README
 
-This README would normally document whatever steps are necessary to get the
-application up and running.
+ログイン機能のためにdeviseというgemを入れたので普通にやったらエラーが起きると思います。下記の手順を実行してください
+元のdockerイメージにタグをつけてバックアップ
+docker image tag sdp_rails:latest sdp_rails:base
 
-Things you may want to cover:
+確認
+docker image ls
 
-* Ruby version
+こんな感じになっていればok
+REPOSITORY         TAG          IMAGE ID
+sdp_rails          base         ...
+sdp_rails          latest       ...
 
-* System dependencies
 
-* Configuration
+新しいイメージを作る、ここでdeviseのgemがインストールされる
+docker image build --tag sdp_rails .
 
-* Database creation
+確認
+docker image ls
 
-* Database initialization
+こんな感じになっていればok
+REPOSITORY         TAG          IMAGE ID
+sdp_rails          latest       ...        ※ ← 新たに作成されたイメージ
+sdp_rails          base         ...        ※ ← 最初に作成したバックアップ
 
-* How to run the test suite
+下記どちらかのコマンドでdockerコンテナ内のターミナルに入る
+（*人によってどっちかのコマンドしか実行できないかもしれないです。
+*サーバーを立てているときは実行できないので一回サーバーを閉じてから実行してください）
+rails-start /bin/bash 
+or 
+docker run --rm -it -p 3000:3000 -v .:/rails sdp_rails /bin/bash
 
-* Services (job queues, cache servers, search engines, etc.)
+↓うまくいけばDockerコンテナ内のターミナルが起動。
+rails@xxxxxxxxxxxx:/rails$   
 
-* Deployment instructions
+上記のdockerコンテナ内のターミナルで下記を実行(新しくdockerイメージを作成したため再度テーブルを作成)
+rake db:migrate
 
-* ...
+これでうまく動くようになるはず（うまくいかなかったらモアまで）
