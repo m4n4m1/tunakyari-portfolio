@@ -80,3 +80,15 @@ body {
   display: block;
   margin: 15px 0;
 }
+
+.login-card h2 {
+  text-align: center;
+}
+
+.links {
+  text-align: center;
+}
+
+.links p {
+  margin: 15px 0;
+}
