@@ -3,6 +3,7 @@
 ログイン機能のためにdeviseというgemを入れたので普通にやったらエラーが起きると思います。下記の手順を実行してください
 
 元のdockerイメージにタグをつけてバックアップ
+
 docker image tag sdp_rails:latest sdp_rails:base
 
 確認
