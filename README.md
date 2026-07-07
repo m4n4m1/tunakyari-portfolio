@@ -4,7 +4,7 @@
 
 
 
-元のdockerイメージにタグをつけてバックアップ
+1.元のdockerイメージにタグをつけてバックアップ
 
 docker image tag sdp_rails:latest sdp_rails:base
 
@@ -26,7 +26,7 @@ sdp_rails          latest       ...
 
 
 
-新しいイメージを作る、ここでdeviseのgemがインストールされる
+2.新しいイメージを作る、ここでdeviseのgemがインストールされる
 
 docker image build --tag sdp_rails .
 
@@ -48,7 +48,7 @@ sdp_rails          base         ...        ※ ← 最初に作成したバッ�
 
 
 
-下記どちらかのコマンドでdockerコンテナ内のターミナルに入る
+3.下記どちらかのコマンドでdockerコンテナ内のターミナルに入る
 （*人によってどっちかのコマンドしか実行できないかもしれないです。
 *サーバーを立てているときは実行できないので一回サーバーを閉じてから実行してください）
 
@@ -66,7 +66,7 @@ rails@xxxxxxxxxxxx:/rails$
 
 
 
-上記のdockerコンテナ内のターミナルで下記を実行(新しくdockerイメージを作成したため再度テーブルを作成)
+4.上記のdockerコンテナ内のターミナルで下記を実行(新しくdockerイメージを作成したため再度テーブルを作成)
 
 rake db:migrate
 
