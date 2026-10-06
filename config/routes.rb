@@ -29,6 +29,8 @@ Rails.application.routes.draw do
 
   root "home#home"
 
+  get 'es_pre', to: 'es_pre#es_pre'
+
   get "/home", to: "home#home"
 
   get "/career", to: "career_center#career_center"

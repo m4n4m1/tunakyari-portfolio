@@ -1,0 +1,184 @@
+<div id="es" class="bg-gray-50 min-h-screen pb-24">
+
+  <div class="bg-white shadow-sm p-4 sticky top-0 z-10">
+    <h1 class="text-xl font-bold text-gray-800">ES対策</h1>
+    <p class="text-sm text-gray-500 mt-1">よく聞かれる質問への回答を準備しておこう</p>
+    <div id="es-categories" class="flex gap-2 overflow-x-auto mt-4 pb-1"></div>
+  </div>
+
+  <div id="es-question-list" class="p-4 space-y-4"></div>
+
+</div>
+
+<script>
+(() => {
+
+  const esData = {
+    "自分について": [
+      "あなたの強みを教えてください。",
+      "あなたの弱みを教えてください。",
+      "自己PRをしてください。",
+      "周囲からどのような人だと言われますか？",
+      "あなたが大切にしている価値観は何ですか？",
+      "これまでで最も努力したことは何ですか？"
+    ],
+    "ガクチカ": [
+      "学生時代に力を入れたことを教えてください。",
+      "その活動でどのような課題に直面しましたか？",
+      "課題に対して、あなたはどのような行動をしましたか？",
+      "その結果、どのような成果が得られましたか？",
+      "その経験から何を学びましたか？",
+      "その経験を入社後どのように活かしたいですか？"
+    ],
+    "志望動機": [
+      "なぜこの業界を志望していますか？",
+      "なぜこの会社を志望していますか？",
+      "当社でどのような仕事をしたいですか？",
+      "当社でなければならない理由は何ですか？",
+      "入社後に実現したいことは何ですか？"
+    ],
+    "経験・価値観": [
+      "これまでに失敗した経験を教えてください。",
+      "失敗したとき、どのように乗り越えましたか？",
+      "チームで活動した経験を教えてください。",
+      "意見が合わない人と協力した経験を教えてください。",
+      "あなたが成長したと感じる経験を教えてください。"
+    ],
+    "将来について": [
+      "10年後、どのような社会人になっていたいですか？",
+      "将来どのような仕事に挑戦したいですか？",
+      "あなたのキャリアプランを教えてください。",
+      "仕事を通してどのような価値を生み出したいですか？"
+    ]
+  };
+
+  let currentESCategory = "自分について";
+
+  function renderESCategories() {
+    const container = document.getElementById('es-categories');
+    if (!container) return;
+
+    container.innerHTML = '';
+
+    Object.keys(esData).forEach(category => {
+      const button = document.createElement('button');
+      const isActive = category === currentESCategory;
+
+      if (isActive) {
+        button.className = 'flex-shrink-0 px-4 py-2 rounded-full text-sm font-medium bg-blue-50 border border-blue-300 text-blue-700';
+      } else {
+        button.className = 'flex-shrink-0 px-4 py-2 rounded-full text-sm font-medium bg-white border border-gray-200 text-gray-600 hover:bg-gray-50';
+      }
+
+      button.textContent = category;
+
+      button.addEventListener('click', () => {
+        currentESCategory = category;
+        renderESCategories();
+        renderESQuestions();
+        window.scrollTo(0, 0);
+      });
+
+      container.appendChild(button);
+    });
+  }
+
+  function renderESQuestions() {
+    const container = document.getElementById('es-question-list');
+    if (!container) return;
+
+    container.innerHTML = '';
+
+    const questions = esData[currentESCategory] || [];
+
+    const title = document.createElement('div');
+    title.innerHTML = `
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h2 class="font-bold text-gray-800 text-lg">${escapeHTML(currentESCategory)}</h2>
+          <p class="text-xs text-gray-500 mt-1">${questions.length}個の質問</p>
+        </div>
+        <span class="text-xs bg-blue-100 text-blue-700 px-3 py-1 rounded-full">ES対策</span>
+      </div>
+    `;
+    container.appendChild(title);
+
+    questions.forEach((question, index) => {
+      const storageKey = getStorageKey(currentESCategory, index);
+      const savedAnswer = localStorage.getItem(storageKey) || '';
+
+      const card = document.createElement('div');
+      card.className = 'bg-white rounded-xl shadow-sm p-4';
+
+      card.innerHTML = `
+        <div class="flex gap-3 items-start">
+          <span class="flex-shrink-0 w-7 h-7 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center text-sm font-bold">
+            ${index + 1}
+          </span>
+          <h3 class="font-medium text-gray-800 leading-relaxed">
+            ${escapeHTML(question)}
+          </h3>
+        </div>
+
+        <textarea
+          id="answer-${index}"
+          class="w-full mt-4 px-3 py-3 border border-gray-200 rounded-lg text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent"
+          style="min-height: 140px; resize: vertical;"
+          placeholder="ここに回答を書いてください..."
+        >${escapeHTML(savedAnswer)}</textarea>
+
+        <div class="flex items-center justify-between mt-3">
+          <span id="status-${index}" class="text-xs text-gray-400">
+            ${savedAnswer ? '保存済み' : '未保存'}
+          </span>
+          <button
+            type="button"
+            class="save-answer bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors"
+            data-index="${index}">
+            保存
+          </button>
+        </div>
+      `;
+
+      container.appendChild(card);
+    });
+
+    container.querySelectorAll('.save-answer').forEach(button => {
+      button.addEventListener('click', () => {
+        const index = Number(button.dataset.index);
+        const textarea = document.getElementById(`answer-${index}`);
+        const status = document.getElementById(`status-${index}`);
+        const storageKey = getStorageKey(currentESCategory, index);
+
+        localStorage.setItem(storageKey, textarea.value);
+
+        status.textContent = '保存しました ✓';
+        status.className = 'text-xs text-green-600 font-medium';
+
+        setTimeout(() => {
+          status.textContent = '保存済み';
+          status.className = 'text-xs text-gray-400';
+        }, 1500);
+      });
+    });
+  }
+
+  function getStorageKey(category, index) {
+    return `shimadai_es_${category}_${index}`;
+  }
+
+  function escapeHTML(value) {
+    return String(value)
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;')
+      .replaceAll("'", '&#039;');
+  }
+
+  // ページ読み込みを待たず、すぐ表示する
+  renderESCategories();
+  renderESQuestions();
+
+})();
+</script>
