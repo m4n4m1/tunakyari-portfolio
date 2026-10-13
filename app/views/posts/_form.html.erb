@@ -1,9 +1,9 @@
-<%= form_with(model: post) do |form| %>
+<%= form_with(model: post, class: "space-y-4") do |form| %>
   <% if post.errors.any? %>
-    <div style="color: red">
-      <h2><%= pluralize(post.errors.count, "error") %> prohibited this post from being saved:</h2>
+    <div class="text-red-500 bg-red-50 border border-red-200 rounded-2xl p-4">
+      <h2 class="font-bold mb-2"><%= post.errors.count %>件のエラーがあります</h2>
 
-      <ul>
+      <ul class="list-disc pl-5 text-sm">
         <% post.errors.each do |error| %>
           <li><%= error.full_message %></li>
         <% end %>
@@ -12,26 +12,26 @@
   <% end %>
 
   <div>
-    <%= form.label :title, style: "display: block" %>
-    <%= form.text_field :title %>
+    <%= form.label :title, "タイトル", class: "block text-xs text-gray-400 mb-1" %>
+    <%= form.text_field :title, class: "w-full border border-gray-200 rounded-2xl p-4 text-sm focus:outline-none focus:ring-2 focus:ring-blue-200" %>
   </div>
 
   <div>
-    <%= form.label :body, style: "display: block" %>
-    <%= form.text_field :body %>
+    <%= form.label :body, "投稿内容", class: "block text-xs text-gray-400 mb-1" %>
+    <%= form.text_area :body, rows: 7, class: "w-full border border-gray-200 rounded-2xl p-4 text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-blue-200" %>
   </div>
 
   <div>
-    <%= form.label :company_name, style: "display: block" %>
-    <%= form.text_field :company_name %>
+    <%= form.label :company_name, "会社名", class: "block text-xs text-gray-400 mb-1" %>
+    <%= form.text_field :company_name, class: "w-full border border-gray-200 rounded-2xl p-4 text-sm focus:outline-none focus:ring-2 focus:ring-blue-200" %>
   </div>
 
   <div>
-    <%= form.label :user_id, style: "display: block" %>
-    <%= form.number_field :user_id %>
+    <%= form.label :user_id, "ユーザー", class: "block text-xs text-gray-400 mb-1" %>
+    <%= form.number_field :user_id, class: "w-full border border-gray-200 rounded-2xl p-4 text-sm focus:outline-none focus:ring-2 focus:ring-blue-200" %>
   </div>
 
-  <div>
-    <%= form.submit %>
+  <div class="pt-4 flex justify-end">
+    <%= form.submit "更新する", class: "px-5 py-2 rounded-full bg-blue-500 text-white text-sm font-semibold hover:bg-blue-600 transition" %>
   </div>
 <% end %>

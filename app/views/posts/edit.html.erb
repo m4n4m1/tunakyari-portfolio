@@ -1,12 +1,35 @@
-<% content_for :title, "Editing post" %>
+<% content_for :title, "投稿の編集" %>
 
-<h1>Editing post</h1>
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>投稿の編集 - 島大キャリアナビ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
 
-<%= render "form", post: @post %>
+<body class="bg-gray-100">
+  <div class="max-w-md mx-auto bg-white min-h-screen pb-20">
 
-<br>
+    <!-- ヘッダー -->
+    <div class="bg-white shadow-sm p-4 flex items-center space-x-3 sticky top-0 z-10">
+      <%= link_to @post, class: "p-1 rounded-full hover:bg-gray-100 transition-colors" do %>
+        <svg class="w-6 h-6 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+        </svg>
+      <% end %>
 
-<div>
-  <%= link_to "Show this post", @post %> |
-  <%= link_to "Back to posts", posts_path %>
-</div>
+      <h1 class="text-base font-bold text-gray-800 flex-1 truncate">
+        投稿の編集
+      </h1>
+    </div>
+
+    <!-- 編集フォーム -->
+    <div class="p-4">
+      <%= render "form", post: @post %>
+    </div>
+
+  </div>
+</body>
+</html>
