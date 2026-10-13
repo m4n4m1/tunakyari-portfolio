@@ -374,7 +374,7 @@ DEPENDENCIES
   brakeman
   capybara
   debug
-  devise
+  devise (~> 5.0)
   importmap-rails
   jbuilder
   kamal
