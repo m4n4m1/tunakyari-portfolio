@@ -1,4 +1,5 @@
 Rails.application.routes.draw do
+  devise_for :users
   # devise_for :user2s
   resources :reports
   
@@ -30,7 +31,9 @@ Rails.application.routes.draw do
 
   get "/career", to: "career_center#career_center"
 
-  get "/", to: "users#index"
+  # get "/", to: "users#index"
+
+  root to: redirect("/users/sign_in")
 
 end
 

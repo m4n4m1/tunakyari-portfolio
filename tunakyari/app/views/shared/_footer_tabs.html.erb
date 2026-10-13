@@ -1,0 +1,41 @@
+<nav id="bottom-nav" class="fixed bottom-0 left-0 right-0 z-50 border-t bg-white/90 backdrop-blur">
+  <div class="mx-auto max-w-5xl px-4 py-2">
+    <div class="flex">
+      <%= link_to home_path,
+          class: "flex flex-1 flex-col items-center rounded-lg py-2 text-gray-600 transition-colors
+                  #{'text-blue-600 bg-blue-50' if current_page?(home_path)}" do %>
+        <i data-lucide="home" class="h-6 w-6 mb-1"></i>
+        <span class="text-xs">ホーム</span>
+      <% end %>
+
+      <%= link_to events_path,
+          class: "flex flex-1 flex-col items-center rounded-lg py-2 text-gray-600 transition-colors
+                  #{'text-blue-600 bg-blue-50' if current_page?(events_path)}" do %>
+        <i data-lucide="calendar" class="h-6 w-6 mb-1"></i>
+        <span class="text-xs">イベント</span>
+      <% end %>
+
+      <%= link_to posts_path,
+          class: "flex flex-1 flex-col items-center rounded-lg py-2 text-gray-600 transition-colors
+                  #{'text-blue-600 bg-blue-50' if current_page?(posts_path)}" do %>
+        <i data-lucide="message-square" class="h-6 w-6 mb-1"></i>
+        <span class="text-xs">掲示板</span>
+      <% end %>
+
+      <%# 
+    <%= link_to reports_path,
+        class: "flex flex-1 flex-col items-center rounded-lg py-2 text-gray-600 transition-colors
+                #{'text-blue-600 bg-blue-50' if current_page?(reports_path)}" do 
+      <i data-lucide="file-text" class="h-6 w-6 mb-1"></i>
+      <span class="text-xs">報告書</span>
+    <% end %>
+
+      <%= link_to career_path,
+          class: "flex flex-1 flex-col items-center rounded-lg py-2 text-gray-600 transition-colors
+                  #{'text-blue-600 bg-blue-50' if current_page?(career_path)}" do %>
+        <i data-lucide="building-2" class="h-6 w-6 mb-1"></i>
+        <span class="text-xs">キャリア</span>
+      <% end %>
+    </div>
+  </div>
+</nav>
