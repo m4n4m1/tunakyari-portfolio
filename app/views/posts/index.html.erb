@@ -194,9 +194,6 @@
       navigateTo('board');
     }
 
-    document.addEventListener('turbo:load', initializePostsPage);
-    document.addEventListener('DOMContentLoaded', initializePostsPage);
-
     function navigateTo(screenId) {
       document.querySelectorAll('.screen').forEach(screen => {
         screen.classList.remove('active');
