@@ -37,6 +37,10 @@ Rails.application.routes.draw do
 
   # get "/", to: "users#index"
 
+  devise_scope :user do
+  get "/", to: "devise/sessions#new", as: :root_login
+  end
+
   # root to: redirect("/users/sign_in")
 
 end
