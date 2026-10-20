@@ -36,6 +36,13 @@
         <i data-lucide="building-2" class="h-6 w-6 mb-1"></i>
         <span class="text-xs">キャリア</span>
       <% end %>
+
+      <%= link_to es_pre_path,
+      class: "flex flex-1 flex-col items-center rounded-lg py-2 text-gray-600 transition-colors
+              #{'text-blue-600 bg-blue-50' if current_page?(es_pre_path)}" do %>
+      <i data-lucide="file-pen-line" class="h-6 w-6 mb-1"></i>
+      <span class="text-xs">ES対策</span>
+      <% end %>
     </div>
   </div>
 </nav>

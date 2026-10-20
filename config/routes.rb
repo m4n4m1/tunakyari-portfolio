@@ -27,13 +27,17 @@ Rails.application.routes.draw do
   # Defines the root path route ("/")
   # root "posts#index"
 
+  root "home#home"
+
+  get 'es_pre', to: 'es_pre#es_pre'
+
   get "/home", to: "home#home"
 
   get "/career", to: "career_center#career_center"
 
   # get "/", to: "users#index"
 
-  root to: redirect("/users/sign_in")
+  # root to: redirect("/users/sign_in")
 
 end
 
