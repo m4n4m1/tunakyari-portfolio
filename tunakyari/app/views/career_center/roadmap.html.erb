@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>就活ロードマップ - キャリアセンター</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* フォント・ベース調整 */
+    body { font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans JP", "Hiragino Kaku Gothic ProN", sans-serif; }
+    /* カードの見た目統一 */
+    .roadmap-card { border-radius: 1rem; }
+    .roadmap-clear { transition: background-color .15s ease; }
+    /* チェックボックスを少し大きく */
+    .roadmap-checkbox { width: 1.1rem; height: 1.1rem; }
+  </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+  <main class="max-w-5xl mx-auto p-6">
+    <div class="flex items-center justify-between mb-6">
+      <div>
+        <h1 class="text-2xl font-bold">就活ロードマップ</h1>
+        <p class="text-sm text-gray-600 mt-1">キャリアセンター推奨のロードマップです。各項目を完了にして進捗管理できます。</p>
+      </div>
+      <div class="text-right">
+        <%= link_to 'ホームに戻る', '/home', class: 'inline-block text-sm text-gray-600 hover:underline' %>
+      </div>
+    </div>
+
+    <section class="grid gap-6 md:grid-cols-3">
+      <div class="col-span-2">
+        <div class="bg-white rounded-xl shadow p-6 mb-6 roadmap-card">
+          <h2 class="text-lg font-semibold mb-3">ロードマップ概要</h2>
+          <p class="text-sm text-gray-700">このロードマップは、自己分析から内定までの主要フェーズを分かりやすくまとめています。期日やメモは自由に書き換えてください。</p>
+        </div>
+
+        <div class="space-y-6">
+          <!-- Phase: 自己分析 -->
+          <div class="bg-white rounded-xl shadow p-6 roadmap-card">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-md font-semibold">フェーズ1: 自己分析</h3>
+              <span class="text-sm text-gray-500">期限の目安: ~3月</span>
+            </div>
+            <ul class="space-y-3 text-sm text-gray-700">
+              <li class="flex items-start space-x-3">
+                <input type="checkbox" data-key="roadmap_self_1" class="roadmap-checkbox mt-1" />
+                <div>
+                  <div class="font-medium">強み・弱みの整理</div>
+                  <div class="text-gray-500">好きなこと・得意なことを書き出す</div>
+                </div>
+              </li>
+              <li class="flex items-start space-x-3">
+                <input type="checkbox" data-key="roadmap_self_2" class="roadmap-checkbox mt-1" />
+                <div>
+                  <div class="font-medium">価値観の整備</div>
+                  <div class="text-gray-500">働く上で譲れない条件を明確に</div>
+                </div>
+              </li>
+              <li class="flex items-start space-x-3">
+                <input type="checkbox" data-key="roadmap_self_3" class="roadmap-checkbox mt-1" />
+                <div>
+                  <div class="font-medium">自己PR・志望動機の素案作成</div>
+                  <div class="text-gray-500">面接で話せるストーリーにする</div>
+                </div>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Phase: 企業研究 -->
+          <div class="bg-white rounded-xl shadow p-6 roadmap-card">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-md font-semibold">フェーズ2: 業界研究・ES準備</h3>
+              <span class="text-sm text-gray-500">期限の目安: 3月〜</span>
+            </div>
+            <ul class="space-y-3 text-sm text-gray-700">
+              <li class="flex items-start space-x-3">
+                <input type="checkbox" data-key="roadmap_research_1" class="roadmap-checkbox mt-1" />
+                <div>
+                  <div class="font-medium">業界ごとの特徴整理</div>
+                  <div class="text-gray-500">市場動向・主要企業をリスト化</div>
+                </div>
+              </li>
+              <li class="flex items-start space-x-3">
+                <input type="checkbox" data-key="roadmap_research_2" class="roadmap-checkbox mt-1" />
+                <div>
+                  <div class="font-medium">エントリーシートのブラッシュアップ</div>
+                  <div class="text-gray-500">志望動機・自己PRを応募先に合わせる</div>
+                </div>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Phase: インターン/選考 -->
+          <div class="bg-white rounded-xl shadow p-6 roadmap-card">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-md font-semibold">フェーズ3: インターン参加・選考対策</h3>
+              <span class="text-sm text-gray-500">期限の目安: 4月〜</span>
+            </div>
+            <ul class="space-y-3 text-sm text-gray-700">
+              <li class="flex items-start space-x-3">
+                <input type="checkbox" data-key="roadmap_intern_1" class="roadmap-checkbox mt-1" />
+                <div>
+                  <div class="font-medium">面接練習（模擬面接）</div>
+                  <div class="text-gray-500">友人やキャリアセンターで実施</div>
+                </div>
+              </li>
+              <li class="flex items-start space-x-3">
+                <input type="checkbox" data-key="roadmap_intern_2" class="roadmap-checkbox mt-1" />
+                <div>
+                  <div class="font-medium">ケース面接・グループディスカッション対策</div>
+                  <div class="text-gray-500">過去問題で慣れる</div>
+                </div>
+              </li>
+            </ul>
+          </div>
+
+          <div class="bg-white rounded-xl shadow p-6 roadmap-card">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-md font-semibold">面接の想定質問集</h3>
+              <span class="text-sm text-gray-500">回答を準備しておこう</span>
+            </div>
+            <p class="text-sm text-gray-600 mb-4">まずは自分の言葉で回答を書き出し、実際に声に出して練習してみましょう。</p>
+            <div class="space-y-2 text-sm">
+              <details class="border border-gray-200 rounded-lg p-3">
+                <summary class="font-medium cursor-pointer">1. 自己紹介をしてください</summary>
+                <p class="text-gray-600 mt-2">所属・専攻・取り組んできたことを1分程度でまとめます。</p>
+              </details>
+              <details class="border border-gray-200 rounded-lg p-3">
+                <summary class="font-medium cursor-pointer">2. あなたの強みを教えてください</summary>
+                <p class="text-gray-600 mt-2">強みだけでなく、具体的な経験と仕事での活かし方まで伝えます。</p>
+              </details>
+              <details class="border border-gray-200 rounded-lg p-3">
+                <summary class="font-medium cursor-pointer">3. あなたの弱みを教えてください</summary>
+                <p class="text-gray-600 mt-2">弱みを補うために実践している工夫もあわせて話します。</p>
+              </details>
+              <details class="border border-gray-200 rounded-lg p-3">
+                <summary class="font-medium cursor-pointer">4. 学生時代に力を入れたことは何ですか</summary>
+                <p class="text-gray-600 mt-2">取り組みの背景・行動・結果・学びの順に整理すると伝わりやすくなります。</p>
+              </details>
+              <details class="border border-gray-200 rounded-lg p-3">
+                <summary class="font-medium cursor-pointer">5. なぜこの業界を志望するのですか</summary>
+                <p class="text-gray-600 mt-2">業界への関心が生まれた経験と、将来実現したいことを結びつけます。</p>
+              </details>
+              <details class="border border-gray-200 rounded-lg p-3">
+                <summary class="font-medium cursor-pointer">6. なぜ当社を志望するのですか</summary>
+                <p class="text-gray-600 mt-2">企業独自の特徴と、自分の経験・価値観との接点を具体的に伝えます。</p>
+              </details>
+              <details class="border border-gray-200 rounded-lg p-3">
+                <summary class="font-medium cursor-pointer">7. 入社後にやりたいことは何ですか</summary>
+                <p class="text-gray-600 mt-2">挑戦したい仕事と、そのために活かせる自分の強みを説明します。</p>
+              </details>
+              <details class="border border-gray-200 rounded-lg p-3">
+                <summary class="font-medium cursor-pointer">8. 困難を乗り越えた経験を教えてください</summary>
+                <p class="text-gray-600 mt-2">状況に対して何を考え、どのように行動したかを中心に振り返ります。</p>
+              </details>
+              <details class="border border-gray-200 rounded-lg p-3">
+                <summary class="font-medium cursor-pointer">9. チームで取り組んだ経験を教えてください</summary>
+                <p class="text-gray-600 mt-2">自分の役割と周囲との関わり方、チームに与えた影響を整理します。</p>
+              </details>
+              <details class="border border-gray-200 rounded-lg p-3">
+                <summary class="font-medium cursor-pointer">10. 最後に質問はありますか</summary>
+                <p class="text-gray-600 mt-2">入社後の働き方や活躍している人の特徴など、関心が伝わる質問を用意します。</p>
+              </details>
+            </div>
+          </div>
+
+          <!-- Phase: 内定 -->
+          <div class="bg-white rounded-xl shadow p-6 roadmap-card">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-md font-semibold">フェーズ4: 最終選考・内定</h3>
+              <span class="text-sm text-gray-500">期限の目安: 6月〜</span>
+            </div>
+            <ul class="space-y-3 text-sm text-gray-700">
+              <li class="flex items-start space-x-3">
+                <input type="checkbox" data-key="roadmap_offer_1" class="roadmap-checkbox mt-1" />
+                <div>
+                  <div class="font-medium">内定条件の確認</div>
+                  <div class="text-gray-500">契約内容・入社日・待遇を比較</div>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <aside class="space-y-6">
+        <div class="bg-white rounded-xl shadow p-4 roadmap-card">
+          <h4 class="font-semibold">チェック状態</h4>
+          <p class="text-sm text-gray-600 mt-2">チェックはこのブラウザに保存されます（localStorage）。</p>
+          <button id="clearRoadmap" class="mt-3 w-full bg-teal-600 text-white py-2 rounded roadmap-clear hover:bg-teal-700 text-sm">リセット</button>
+        </div>
+
+        <div class="bg-white rounded-xl shadow p-4 roadmap-card">
+          <h4 class="font-semibold">関連リンク</h4>
+          <ul class="mt-2 text-sm space-y-2">
+            <li><a href="#" class="text-indigo-600 hover:underline">キャリアセンターの相談予約</a></li>
+            <li><a href="#" class="text-indigo-600 hover:underline">エントリーシートのテンプレート</a></li>
+            <li><a href="#" class="text-indigo-600 hover:underline">面接対策資料</a></li>
+          </ul>
+        </div>
+      </aside>
+    </section>
+
+    <script>
+      // simple localStorage-backed checkbox state
+      document.addEventListener('DOMContentLoaded', () => {
+        const boxes = document.querySelectorAll('.roadmap-checkbox');
+        boxes.forEach(box => {
+          const key = box.dataset.key;
+          const val = localStorage.getItem(key);
+          if (val === '1') box.checked = true;
+          box.addEventListener('change', () => {
+            localStorage.setItem(key, box.checked ? '1' : '0');
+          });
+        });
+
+        const clearBtn = document.getElementById('clearRoadmap');
+        clearBtn.addEventListener('click', () => {
+          boxes.forEach(b => {
+            localStorage.removeItem(b.dataset.key);
+            b.checked = false;
+          });
+        });
+      });
+    </script>
+  </main>
+</body>
+</html>
