@@ -1,10 +1,172 @@
-<p style="color: green"><%= notice %></p>
 
-<%= render @event %>
+<div class="container mx-auto max-w-4xl px-4 py-8 text-gray-800">
 
-<div>
-  <%= link_to "Edit this event", edit_event_path(@event) %> |
-  <%= link_to "Back to events", events_path %>
+  <% if notice.present? %>
+    <div class="mb-6 rounded-lg bg-green-50 px-4 py-3 text-green-800">
+      <%= notice %>
+    </div>
+  <% end %>
 
-  <%= button_to "Destroy this event", @event, method: :delete %>
+  <div class="mb-6">
+    <%= link_to events_path, class: "text-sm text-blue-600 hover:text-blue-800" do %>
+      ← イベントカレンダーに戻る
+    <% end %>
+  </div>
+
+  <div class="overflow-hidden rounded-2xl bg-white shadow-sm">
+
+    <div class="border-b border-gray-100 bg-blue-50 px-6 py-6 sm:px-8">
+      <p class="mb-2 text-sm font-medium text-blue-700">
+        イベント詳細
+      </p>
+
+      <h1 class="break-words text-2xl font-bold text-gray-800 sm:text-3xl">
+        <%= @event.title %>
+      </h1>
+
+      <div class="mt-4">
+        <% if @event.online? %>
+          <span class="rounded-full bg-blue-100 px-3 py-1 text-sm font-medium text-blue-700">
+            オンライン開催
+          </span>
+        <% else %>
+          <span class="rounded-full bg-green-100 px-3 py-1 text-sm font-medium text-green-700">
+            対面開催
+          </span>
+        <% end %>
+      </div>
+    </div>
+
+    <div class="space-y-6 px-6 py-6 sm:px-8 sm:py-8">
+
+      <div>
+        <p class="mb-2 text-sm font-medium text-gray-500">
+          開催日時
+        </p>
+        <p class="text-base font-medium">
+          <%= @event.time&.strftime("%Y年%m月%d日（%a） %H:%M") || "日時未設定" %>
+        </p>
+      </div>
+
+      <div class="border-t border-gray-100 pt-6">
+        <p class="mb-2 text-sm font-medium text-gray-500">
+          開催場所
+        </p>
+        <p class="text-base">
+          <%= @event.place.presence || (@event.online? ? "オンライン" : "会場未設定") %>
+        </p>
+      </div>
+
+      <div class="border-t border-gray-100 pt-6">
+        <p class="mb-2 text-sm font-medium text-gray-500">
+          イベント内容
+        </p>
+        <p class="whitespace-pre-wrap break-words leading-7"><%= @event.body.presence || "イベント内容は登録されていません。" %></p>
+      </div>
+
+    </div>
+
+    <div class="flex flex-wrap gap-3 border-t border-gray-100 bg-gray-50 px-6 py-5 sm:px-8">
+
+      <%= link_to "イベントを編集", edit_event_path(@event),
+          class: "rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-700" %>
+
+      <%= link_to "カレンダーに戻る", events_path,
+          class: "rounded-lg border border-gray-300 bg-white px-5 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-100" %>
+
+      <button
+        type="button"
+        id="open-delete-modal"
+        class="ml-auto rounded-lg border border-red-200 bg-white px-5 py-2.5 text-sm font-medium text-red-600 hover:bg-red-50"
+      >
+        イベントを削除
+      </button>
+
+    </div>
+
+  </div>
 </div>
+
+<!-- 削除確認モーダル -->
+<div id="delete-modal"
+     class="fixed inset-0 z-50 hidden items-center justify-center bg-gray-900/50 px-4">
+
+  <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
+
+    <div class="flex items-center gap-4">
+      <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-red-50">
+        <span class="text-2xl text-red-600">!</span>
+      </div>
+
+      <div>
+        <h2 class="text-lg font-bold text-gray-800">
+          イベントを削除しますか？
+        </h2>
+        <p class="mt-1 text-sm text-gray-500">
+          この操作は取り消せません。
+        </p>
+      </div>
+    </div>
+
+    <p class="mt-5 text-sm leading-6 text-gray-600">
+      このイベントを削除してもよろしいですか？
+    </p>
+
+    <div class="mt-6 flex justify-end gap-3">
+      <button
+        type="button"
+        id="cancel-delete"
+        class="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+      >
+        キャンセル
+      </button>
+
+      <%= button_to "削除する", @event,
+          method: :delete,
+          form: { class: "inline-block" },
+          class: "rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700" %>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  document.addEventListener("turbo:load", setupDeleteModal);
+  document.addEventListener("DOMContentLoaded", setupDeleteModal);
+
+  function setupDeleteModal() {
+    const modal = document.getElementById("delete-modal");
+    const openButton = document.getElementById("open-delete-modal");
+    const cancelButton = document.getElementById("cancel-delete");
+
+    if (!modal || !openButton || !cancelButton || modal.dataset.initialized) {
+      return;
+    }
+
+    modal.dataset.initialized = "true";
+
+    openButton.addEventListener("click", () => {
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    });
+
+    cancelButton.addEventListener("click", () => {
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    });
+
+    modal.addEventListener("click", (event) => {
+      if (event.target === modal) {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }
+    });
+  }
+</script>

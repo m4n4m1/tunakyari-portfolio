@@ -74,9 +74,9 @@
     </div>
 
     <!-- メイン: 週表示 or 月表示 -->
-    <div class="mt-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-6">
       <!-- 左: イベント一覧（週表示）または月表示の詳細（右カラムは共通） -->
-      <div class="lg:col-span-2 space-y-6">
+      <div class="md:col-span-2 space-y-6">
         <% if @view_mode == 'week' %>
           <!-- 週表示: イベントを時系列でリスト -->
           <div id="events-list" class="space-y-6">
@@ -137,10 +137,23 @@
 
                     <div class="mt-2 space-y-1 text-xs overflow-hidden">
                       <% events_for_day.first(3).each do |ev| %>
-                        <a href="<%= event_path(ev) %>" class="block truncate text-gray-700 hover:text-blue-600">
-                          <span class="font-medium"><%= ev.title %></span>
-                          <span class="text-gray-500"> <%= ev.time.strftime("%H:%M") %></span>
-                        </a>
+                        
+<button
+  type="button"
+  class="calendar-event block w-full text-left truncate rounded px-1 text-gray-700 hover:bg-blue-50 hover:text-blue-600"
+  data-event-id="<%= ev.id %>"
+  data-event-delete-url="<%= event_path(ev) %>"
+  data-event-edit-url="<%= edit_event_path(ev) %>"
+  data-event-title="<%= ev.title %>"
+  data-event-time="<%= ev.time&.strftime('%Y年%m月%d日 %H:%M') %>"
+  data-event-place="<%= ev.place.presence || (ev.online? ? 'オンライン' : '会場未設定') %>"
+  data-event-body="<%= ev.body %>"
+  data-event-online="<%= ev.online? ? 'オンライン開催' : '対面開催' %>"
+>
+  <span class="font-medium"><%= ev.title %></span>
+  <span class="text-gray-500"><%= ev.time&.strftime("%H:%M") %></span>
+</button>
+
                       <% end %>
 
                       <% if events_for_day.size > 3 %>
@@ -157,31 +170,74 @@
         <% end %>
       </div>
 
-      <!-- 右: サイド（概要・登録ボタン・情報） -->
-      <aside class="space-y-6">
-        <div class="bg-white p-6 card-radius shadow-soft sticky top-28">
-          <h2 class="text-lg font-semibold mb-2">イベント概要</h2>
-          <p class="text-sm text-gray-600">最新のウェブ技術と実践的ワークショップを通じて、開発者同士が学び合う一日。</p>
+<!-- 右: 選択したイベントの詳細 -->
+<aside class="space-y-6">
+  <div class="bg-white p-6 rounded-2xl shadow-soft lg:sticky lg:top-28">
+    <h2 class="text-lg font-bold mb-4">イベント詳細</h2>
 
-          <div class="mt-4">
-            <h3 class="text-sm font-medium text-gray-700">次回開催</h3>
-            <p class="text-sm text-gray-600">2026年11月20日（土） 10:00〜17:00</p>
-          </div>
+    <div id="event-detail-empty" class="py-8 text-center text-gray-500">
+      <p class="text-3xl mb-3">📅</p>
+      <p class="font-medium">イベントを選択してください</p>
+      <p class="text-sm mt-2">左のカレンダーからイベントを押すと、ここに詳細が表示されます。</p>
+    </div>
 
-          <div class="mt-4">
-            <button id="open-register" class="w-full bg-blue-600 text-white px-4 py-2 rounded-lg">参加登録する</button>
-          </div>
+    <div id="event-detail-content" class="hidden">
+      <h3 id="detail-title" class="text-xl font-bold text-gray-800 break-words"></h3>
+
+      <div class="mt-4 space-y-4 text-sm">
+        <div>
+          <p class="text-gray-500 mb-1">開催日時</p>
+          <p id="detail-time" class="font-medium whitespace-pre-wrap"></p>
         </div>
 
-        <div class="bg-white p-6 card-radius shadow-soft">
-          <h3 class="text-sm font-semibold mb-2">イベント情報</h3>
-          <ul class="text-sm text-gray-600 space-y-1">
-            <li><strong>会場:</strong> 松江市市民会館</li>
-            <li><strong>定員:</strong> 200名</li>
-            <li><strong>参加費:</strong> 無料（事前登録制）</li>
-          </ul>
+        <div>
+          <p class="text-gray-500 mb-1">開催場所</p>
+          <p id="detail-place" class="font-medium whitespace-pre-wrap break-words"></p>
         </div>
-      </aside>
+
+        <div>
+          <p class="text-gray-500 mb-1">開催形式</p>
+          <p id="detail-online" class="font-medium"></p>
+        </div>
+
+        <div>
+          <p class="text-gray-500 mb-1">イベント内容</p>
+          <p id="detail-body" class="whitespace-pre-wrap break-words leading-relaxed"></p>
+        </div>
+      </div>
+        
+      <form id="delete-event-form" method="post" action="" class="mt-6 flex justify-end">
+        <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
+        <input type="hidden" name="_method" value="delete">
+
+        <button
+          type="submit"
+          class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg"
+        >
+          イベントを削除
+        </button>
+      </form>
+      
+<div class="mt-6 flex flex-wrap justify-end gap-3">
+  <a id="edit-event-link"
+     href="#"
+     class="rounded-lg bg-blue-600 px-4 py-2 text-white hover:bg-blue-700">
+    編集する
+  </a>
+
+  <button type="button"
+          id="back-to-calendar"
+          class="rounded-lg border border-gray-300 px-4 py-2 text-gray-700 hover:bg-gray-100">
+    カレンダーに戻る
+  </button>
+</div>
+
+
+      </div>
+    </div>
+  </div>
+</aside>
+
     </div>
 
     <!-- モバイル用 New ボタン -->
@@ -211,8 +267,54 @@
       </form>
     </div>
   </div>
+<!-- 削除確認モーダル -->
+<div id="delete-confirm-modal"
+     class="fixed inset-0 z-50 hidden items-center justify-center bg-gray-900/50 px-4">
+
+  <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
+
+    <div class="flex items-center gap-4">
+      <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-red-50">
+        <span class="text-2xl text-red-600">!</span>
+      </div>
+
+      <div>
+        <h2 class="text-lg font-bold text-gray-800">
+          イベントを削除しますか？
+        </h2>
+        <p class="mt-1 text-sm text-gray-500">
+          この操作は取り消せません。
+        </p>
+      </div>
+    </div>
+
+    <p class="mt-5 break-words text-sm leading-6 text-gray-600">
+      「<span id="delete-confirm-event-title"></span>」を削除します。
+    </p>
+
+    <div class="mt-6 flex justify-end gap-3">
+      <button
+        type="button"
+        id="cancel-delete"
+        class="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+      >
+        キャンセル
+      </button>
+
+      <button
+        type="button"
+        id="confirm-delete"
+        class="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700"
+      >
+        削除する
+      </button>
+    </div>
+
+  </div>
+</div>
 
   <script>
+  (function () {
     // モーダル開閉（簡易）
     const modal = document.getElementById('modal');
     const openBtn = document.getElementById('open-register');
@@ -235,6 +337,103 @@
         modal.classList.add('hidden'); modal.classList.remove('flex');
       }
     });
+    
+  // カレンダーでイベントを選択したとき、右側に詳細を表示する
+document.addEventListener('click', (e) => {
+  const button = e.target.closest('.calendar-event');
+
+  if (!button) return;
+
+  const data = button.dataset;
+  document.getElementById('delete-event-form').action = data.eventDeleteUrl;
+  document.getElementById('edit-event-link').href = data.eventEditUrl;
+  document.getElementById('detail-title').textContent =
+    data.eventTitle || 'イベント名未設定';
+
+  document.getElementById('detail-time').textContent =
+    data.eventTime || '日時未設定';
+
+  document.getElementById('detail-place').textContent =
+    data.eventPlace || '場所未設定';
+
+  document.getElementById('detail-online').textContent =
+    data.eventOnline || '未設定';
+
+  document.getElementById('detail-body').textContent =
+    data.eventBody || 'イベント内容は登録されていません。';
+
+  document.getElementById('event-detail-empty').classList.add('hidden');
+  document.getElementById('event-detail-content').classList.remove('hidden');
+
+  document.querySelectorAll('.calendar-event').forEach(item => {
+    item.classList.remove('bg-blue-100');
+  });
+
+  button.classList.add('bg-blue-100');
+});
+
+  
+const deleteForm = document.getElementById('delete-event-form');
+const deleteModal = document.getElementById('delete-confirm-modal');
+const cancelDeleteButton = document.getElementById('cancel-delete');
+const confirmDeleteButton = document.getElementById('confirm-delete');
+const deleteConfirmTitle = document.getElementById('delete-confirm-event-title');
+
+if (deleteForm && deleteModal && cancelDeleteButton && confirmDeleteButton && deleteConfirmTitle) {
+  // 削除ボタンを押したら確認画面を開く
+  deleteForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+
+    const title = document.getElementById('detail-title').textContent;
+    deleteConfirmTitle.textContent = title;
+
+    deleteModal.classList.remove('hidden');
+    deleteModal.classList.add('flex');
+  });
+
+  // キャンセル
+  cancelDeleteButton.addEventListener('click', () => {
+    deleteModal.classList.add('hidden');
+    deleteModal.classList.remove('flex');
+  });
+
+  // 削除を確定
+  confirmDeleteButton.addEventListener('click', () => {
+    deleteForm.submit();
+  });
+
+  // モーダルの背景を押して閉じる
+  deleteModal.addEventListener('click', (e) => {
+    if (e.target === deleteModal) {
+      deleteModal.classList.add('hidden');
+      deleteModal.classList.remove('flex');
+    }
+  });
+
+  // Escapeキーで閉じる
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      deleteModal.classList.add('hidden');
+      deleteModal.classList.remove('flex');
+    }
+  });
+}
+
+const backButton = document.getElementById('back-to-calendar');
+
+if (backButton) {
+  backButton.addEventListener('click', () => {
+    document.getElementById('event-detail-content').classList.add('hidden');
+    document.getElementById('event-detail-empty').classList.remove('hidden');
+
+    document.querySelectorAll('.calendar-event').forEach(item => {
+      item.classList.remove('bg-blue-100');
+    });
+  });
+}
+  })();
   </script>
+  
+
 </body>
 </html>
