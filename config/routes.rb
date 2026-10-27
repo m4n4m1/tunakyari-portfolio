@@ -31,6 +31,8 @@ Rails.application.routes.draw do
 
   get 'es_pre', to: 'es_pre#es_pre'
 
+  get "/career/roadmap", to: "career#roadmap"
+
   get "/home", to: "home#home"
 
   get "/career", to: "career_center#career_center"
