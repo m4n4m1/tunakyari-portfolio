@@ -1,51 +1,157 @@
+<%# app/views/events/_form.html.erb %>
 
 <div style="background-color: #F5F3EA; padding: 30px 15px; border-radius: 16px;">
   <div style="width: 100%; max-width: 460px; margin: 0 auto;">
 
     <div style="text-align: center; margin-bottom: 28px;">
-      <h1 style="color: #284D40; font-size: 28px; margin: 0;">イベントを作成</h1>
+      <h1 style="color: #284D40; font-size: 28px; margin: 0;">
+        <%= event.persisted? ? "イベントを編集" : "イベントを作成" %>
+      </h1>
     </div>
 
     <div style="background: #FFFFFF; padding: 25px; border-radius: 16px; box-shadow: 0 4px 16px rgba(40,77,64,0.08);">
       <%= form_with(model: event) do |form| %>
+
+        <%# 新規作成時のイベント区分案内 %>
+        <% if event.new_record? %>
+          <% if current_user.admin? %>
+            <div style="margin-bottom: 20px; padding: 14px; border: 1px solid #BFDBFE; border-radius: 10px; background-color: #EFF6FF; color: #1D4ED8;">
+              <p style="margin: 0; font-size: 14px; font-weight: 700;">
+                公式イベントとして公開されます
+              </p>
+
+              <p style="margin: 6px 0 0; font-size: 12px; line-height: 1.6;">
+                管理者が作成するイベントは「公式イベント」に分類されます。
+                公式イベントは管理者だけが編集・削除できます。
+              </p>
+            </div>
+          <% else %>
+            <div style="margin-bottom: 20px; padding: 14px; border: 1px solid #FDE68A; border-radius: 10px; background-color: #FFFBEB; color: #92400E;">
+              <p style="margin: 0; font-size: 14px; font-weight: 700;">
+                ユーザーイベントとして公開されます
+              </p>
+
+              <p style="margin: 6px 0 0; font-size: 12px; line-height: 1.6;">
+                作成したイベントは、自分と管理者が編集・削除できます。
+                他の利用者は閲覧と「興味あり」登録のみ行えます。
+              </p>
+            </div>
+          <% end %>
+        <% else %>
+          <%# 編集時のイベント区分案内 %>
+          <div style="margin-bottom: 20px; padding: 14px; border: 1px solid #D8E1D9; border-radius: 10px; background-color: #F8FAF9; color: #344B40;">
+            <p style="margin: 0; font-size: 13px; font-weight: 700;">
+              <% if event.admin_event? %>
+                公式イベントを編集中
+              <% else %>
+                ユーザーイベントを編集中
+              <% end %>
+            </p>
+          </div>
+        <% end %>
+
+        <%# エラー表示 %>
         <% if event.errors.any? %>
-          <div style="color: #B42318; margin-bottom: 20px;">
-            <h2><%= pluralize(event.errors.count, "error") %> prohibited this event from being saved:</h2>
-            <ul>
-              <% event.errors.each do |error| %>
-                <li><%= error.full_message %></li>
+          <div
+            role="alert"
+            style="color: #B42318; background-color: #FEF3F2; border: 1px solid #FECDCA; padding: 16px; border-radius: 10px; margin-bottom: 20px;">
+
+            <h2 style="font-size: 16px; margin: 0 0 8px;">
+              入力内容に<%= event.errors.count %>件の問題があります
+            </h2>
+
+            <ul style="margin: 0; padding-left: 20px; font-size: 14px;">
+              <% event.errors.full_messages.each do |message| %>
+                <li><%= message %></li>
               <% end %>
             </ul>
           </div>
         <% end %>
 
+        <%# イベント名 %>
         <div style="margin-bottom: 20px;">
-          <%= form.label :title, "イベント名", style: "display: block; color: #344B40; font-weight: 600; margin-bottom: 8px;" %>
-          <%= form.text_field :title, style: "width: 100%; box-sizing: border-box; padding: 12px; border: 1px solid #D8E1D9; border-radius: 8px; font-size: 15px; background: #FFFFFF;" %>
+          <%= form.label :title,
+                "イベント名",
+                style: "display: block; color: #344B40; font-weight: 600; margin-bottom: 8px;" %>
+
+          <%= form.text_field :title,
+                required: true,
+                maxlength: 100,
+                autocomplete: "off",
+                placeholder: "例：島根県内企業 合同説明会",
+                style: "width: 100%; box-sizing: border-box; padding: 12px; border: 1px solid #D8E1D9; border-radius: 8px; font-size: 15px; background: #FFFFFF;" %>
+
+          <p style="margin: 6px 0 0; color: #66736C; font-size: 12px;">
+            最大100文字
+          </p>
         </div>
 
+        <%# イベント内容 %>
         <div style="margin-bottom: 20px;">
-          <%= form.label :body, "イベント内容", style: "display: block; color: #344B40; font-weight: 600; margin-bottom: 8px;" %>
-          <%= form.text_field :body, style: "width: 100%; box-sizing: border-box; padding: 12px; border: 1px solid #D8E1D9; border-radius: 8px; font-size: 15px; background: #FFFFFF;" %>
+          <%= form.label :body,
+                "イベント内容",
+                style: "display: block; color: #344B40; font-weight: 600; margin-bottom: 8px;" %>
+
+          <%= form.text_area :body,
+                rows: 6,
+                required: true,
+                maxlength: 2000,
+                placeholder: "イベントの内容、対象者、持ち物、当日の流れなどを入力してください",
+                style: "width: 100%; box-sizing: border-box; padding: 12px; border: 1px solid #D8E1D9; border-radius: 8px; font-size: 15px; line-height: 1.7; background: #FFFFFF; resize: vertical;" %>
+
+          <p style="margin: 6px 0 0; color: #66736C; font-size: 12px;">
+            イベントの対象者や持ち物も記載してください（最大2,000文字）。
+          </p>
         </div>
 
+        <%# 開催場所 %>
         <div style="margin-bottom: 20px;">
-          <%= form.label :place, "開催場所", style: "display: block; color: #344B40; font-weight: 600; margin-bottom: 8px;" %>
-          <%= form.text_field :place, style: "width: 100%; box-sizing: border-box; padding: 12px; border: 1px solid #D8E1D9; border-radius: 8px; font-size: 15px; background: #FFFFFF;" %>
+          <%= form.label :place,
+                "開催場所",
+                style: "display: block; color: #344B40; font-weight: 600; margin-bottom: 8px;" %>
+
+          <%= form.text_field :place,
+                placeholder: "例：松江市市民活動センター",
+                style: "width: 100%; box-sizing: border-box; padding: 12px; border: 1px solid #D8E1D9; border-radius: 8px; font-size: 15px; background: #FFFFFF;" %>
+
+          <p style="margin: 6px 0 0; color: #66736C; font-size: 12px;">
+            対面イベントの場合は必須です。オンラインの場合は配信方法を入力できます。
+          </p>
         </div>
 
+        <%# 開催日時 %>
         <div style="margin-bottom: 20px;">
-          <%= form.label :time, "開催日時", style: "display: block; color: #344B40; font-weight: 600; margin-bottom: 8px;" %>
-          <%= form.datetime_field :time, style: "width: 100%; box-sizing: border-box; padding: 12px; border: 1px solid #D8E1D9; border-radius: 8px; font-size: 15px; background: #FFFFFF;" %>
+          <%= form.label :time,
+                "開催日時",
+                style: "display: block; color: #344B40; font-weight: 600; margin-bottom: 8px;" %>
+
+          <%= form.datetime_local_field :time,
+                required: true,
+                style: "width: 100%; box-sizing: border-box; padding: 12px; border: 1px solid #D8E1D9; border-radius: 8px; font-size: 15px; background: #FFFFFF;" %>
         </div>
 
+        <%# オンライン開催 %>
         <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 25px; color: #344B40;">
-          <%= form.checkbox :online, style: "width: 17px; height: 17px; accent-color: #477B68;" %>
-          <%= form.label :online, "オンライン開催", style: "font-weight: 500;" %>
+          <%= form.checkbox :online,
+                style: "width: 17px; height: 17px; accent-color: #477B68;" %>
+
+          <%= form.label :online,
+                "オンライン開催",
+                style: "font-weight: 500; cursor: pointer;" %>
         </div>
 
-        <div>
-          <%= form.submit "保存する", style: "width: 100%; padding: 13px; background: #477B68; color: white; border: none; border-radius: 9px; font-size: 16px; font-weight: 600; cursor: pointer;" %>
+        <%# 操作ボタン %>
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <%= form.submit(
+                event.persisted? ? "変更を保存する" : "イベントを作成する",
+                style: "width: 100%; padding: 13px; background: #477B68; color: white; border: none; border-radius: 9px; font-size: 16px; font-weight: 600; cursor: pointer;"
+              ) %>
+
+          <%= link_to(
+                "キャンセル",
+                event.persisted? ? event_path(event) : events_path,
+                style: "display: block; width: 100%; box-sizing: border-box; padding: 12px; border: 1px solid #D8E1D9; border-radius: 9px; color: #344B40; text-align: center; text-decoration: none; font-size: 15px; font-weight: 600; background: #FFFFFF;"
+              ) %>
         </div>
       <% end %>
     </div>

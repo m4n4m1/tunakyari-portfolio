@@ -1,10 +1,77 @@
-<p style="color: green"><%= notice %></p>
+<%# app/views/events/show.html.erb %>
 
-<%= render @event %>
+<% if notice.present? %>
+  <div
+    role="status"
+    class="mb-4 rounded-lg border border-green-200 bg-green-50 p-3 text-green-800">
+    <%= notice %>
+  </div>
+<% end %>
 
-<div>
-  <%= link_to "Edit this event", edit_event_path(@event) %> |
-  <%= link_to "Back to events", events_path %>
+<% if alert.present? %>
+  <div
+    role="alert"
+    class="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-red-800">
+    <%= alert %>
+  </div>
+<% end %>
 
-  <%= button_to "Destroy this event", @event, method: :delete %>
+<div class="mx-auto max-w-3xl px-4 py-8">
+  <article class="rounded-2xl bg-white p-6 shadow-sm">
+    <%= render @event %>
+  </article>
+
+  <%# 操作権限の判定 %>
+  <% can_manage_event =
+       current_user&.admin? ||
+       (
+         @event.user_event? &&
+         @event.user_id == current_user&.id
+       ) %>
+
+  <% if can_manage_event %>
+    <section class="mt-6 rounded-xl border border-gray-200 bg-gray-50 p-4">
+      <h2 class="text-sm font-semibold text-gray-800">
+        イベント管理
+      </h2>
+
+      <p class="mt-1 text-xs text-gray-500">
+        <% if current_user.admin? %>
+          管理者権限でこのイベントを編集・削除できます。
+        <% else %>
+          自分が作成したイベントのため、編集・削除できます。
+        <% end %>
+      </p>
+
+      <div class="mt-4 flex flex-wrap gap-3">
+        <%= link_to "イベントを編集",
+              edit_event_path(@event),
+              class: "rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700" %>
+
+        <%= button_to "イベントを削除",
+              event_path(@event),
+              method: :delete,
+              form: {
+                data: {
+                  turbo_confirm: "このイベントを削除してもよろしいですか？この操作は取り消せません。"
+                }
+              },
+              class: "rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-700" %>
+      </div>
+    </section>
+  <% elsif user_signed_in? %>
+    <div class="mt-6 rounded-xl border border-gray-200 bg-gray-50 p-4 text-sm text-gray-600">
+      <% if @event.admin_event? %>
+        この公式イベントは管理者だけが編集・削除できます。
+      <% else %>
+        このイベントは、作成したユーザーと管理者だけが編集・削除できます。
+      <% end %>
+    </div>
+  <% end %>
+
+  <nav class="mt-6">
+    <%= link_to "イベント一覧へ戻る",
+          events_path,
+          class: "inline-flex items-center rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 transition hover:bg-gray-50" %>
+  </nav>
 </div>

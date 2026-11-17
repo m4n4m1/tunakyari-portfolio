@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_06_02_092128) do
+ActiveRecord::Schema[8.0].define(version: 2026_11_17_084420) do
   create_table "events", force: :cascade do |t|
     t.string "title"
     t.string "body"
@@ -19,6 +19,10 @@ ActiveRecord::Schema[8.0].define(version: 2026_06_02_092128) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "place"
+    t.integer "user_id", null: false
+    t.string "event_type", default: "user_event", null: false
+    t.index ["event_type"], name: "index_events_on_event_type"
+    t.index ["user_id"], name: "index_events_on_user_id"
   end
 
   create_table "posts", force: :cascade do |t|
@@ -61,7 +65,10 @@ ActiveRecord::Schema[8.0].define(version: 2026_06_02_092128) do
     t.string "reset_password_token"
     t.datetime "reset_password_sent_at"
     t.datetime "remember_created_at"
+    t.boolean "admin", default: false, null: false
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
   end
+
+  add_foreign_key "events", "users"
 end
