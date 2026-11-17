@@ -1,16 +1,269 @@
-<p style="color: green"><%= notice %></p>
-
 <% content_for :title, "Posts" %>
 
-<h1>Posts</h1>
+<!DOCTYPE html>
+<html lang="ja">
 
-<div id="posts">
-  <% @posts.each do |post| %>
-    <%= render post %>
-    <p>
-      <%= link_to "Show this post", post %>
-    </p>
-  <% end %>
-</div>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>島大キャリアナビ (テスト版)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    .screen {
+      display: none;
+    }
 
-<%= link_to "New post", new_post_path %>
+    .screen.active {
+      display: block;
+    }
+
+    body {
+      overscroll-behavior-y: contain;
+    }
+  </style>
+</head>
+
+<body class="bg-gray-100">
+  <div id="app-container" class="max-w-md mx-auto bg-white min-h-screen relative">
+
+    <!-- ▼ ホーム画面（仮） -->
+    <div id="home" class="screen">
+      <div class="min-h-screen flex items-center justify-center text-gray-700 text-xl">
+        ホーム画面（仮）
+      </div>
+    </div>
+
+    <!-- ▼ キャリアセンター画面（仮） -->
+    <div id="career" class="screen">
+      <div class="bg-gray-50 min-h-screen pb-20">
+        <div class="bg-white shadow-sm p-4">
+          <h1 class="text-xl font-bold text-gray-800 mb-4">キャリアセンター・ハブ</h1>
+        </div>
+      </div>
+    </div>
+
+    <!-- ▼ イベント画面（仮） -->
+    <div id="events" class="screen">
+      <div class="min-h-screen flex items-center justify-center text-gray-700 text-xl">
+        イベント画面（仮）
+      </div>
+    </div>
+
+    <!-- ▼ 掲示板 一覧画面 -->
+    <div id="board" class="screen active">
+      <div class="bg-gray-50 min-h-screen pb-20">
+
+        <div class="bg-white shadow-sm p-4 sticky top-0 z-10">
+          <div class="flex items-start justify-between mb-3">
+            <div>
+              <h1 class="text-xl font-bold text-gray-800 mb-1">選考速報掲示板</h1>
+              <p class="text-sm text-gray-600">
+                すべての投稿は匿名で、投稿者の個人情報は一切表示されません
+              </p>
+            </div>
+
+            <%= link_to new_post_path, class: "ml-3 w-10 h-10 bg-blue-600 text-white rounded-full shadow-lg flex items-center justify-center hover:bg-blue-700 transition-colors" do %>
+              <span class="text-2xl leading-none">+</span>
+            <% end %>
+          </div>
+
+          <!-- ▼ 検索欄 -->
+          <div class="relative">
+            <i data-lucide="search" class="absolute left-3 top-3 w-5 h-5 text-gray-400"></i>
+            <input
+              id="post-search-input"
+              type="text"
+              placeholder="企業名・業界・ES・面接などで検索"
+              class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+          </div>
+        </div>
+
+        <!-- ▼ 投稿カード一覧 -->
+        <div id="board-posts-list" class="p-4 space-y-3">
+          <% @posts.each do |post| %>
+            <div class="post-card bg-white rounded-xl p-4 shadow-sm border border-gray-100 hover:shadow-md transition-shadow"
+              data: {
+                search: "#{post.title} #{post.body} #{post.company_name}".downcase
+              }>
+
+              <div class="flex items-center justify-between">
+                <div class="flex-1">
+                  <%= link_to post.title, post_path(post),
+                    class: "text-base font-semibold text-gray-900 hover:text-blue-600" %>
+
+                  <% if post.company_name.present? %>
+                    <p class="text-sm text-gray-500 mt-1">
+                      <%= post.company_name %>
+                    </p>
+                  <% end %>
+                </div>
+
+                <%= link_to post_path(post), class: "ml-2 text-gray-400 hover:text-blue-600", aria: { label: "投稿を開く" } do %>
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                  </svg>
+                <% end %>
+              </div>
+
+              <div class="mt-3 flex items-center justify-between">
+                <span class="text-sm text-gray-500"><%= post.likes_count %> 件のいいね</span>
+                <% if user_signed_in? %>
+                  <%= button_to like_post_path(post), method: :post,
+                    class: "px-3 py-1 rounded-full border border-pink-200 text-sm text-pink-600 hover:bg-pink-50",
+                    form: { class: "inline" } do %>
+                    <%= post.post_likes.exists?(user: current_user) ? "♥ いいね済み" : "♡ いいね" %>
+                  <% end %>
+                <% else %>
+                  <%= link_to "ログインしていいね", new_user_session_path,
+                    class: "text-sm text-pink-600 hover:underline" %>
+                <% end %>
+              </div>
+            </div>
+          <% end %>
+        </div>
+
+        <!-- ▼ 検索結果なし -->
+        <div id="no-search-result" class="hidden px-4 pb-6 text-center text-sm text-gray-500">
+          該当する投稿がありません
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ▼ 報告書画面（仮） -->
+    <div id="reports" class="screen">
+      <div class="min-h-screen flex items-center justify-center text-gray-700 text-xl">
+        報告書（仮）
+      </div>
+    </div>
+
+    <!-- ▼ 下タブナビ -->
+    <div id="bottom-nav"
+      class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white border-t border-gray-200 px-4 py-2">
+      <div class="flex justify-around">
+
+        <button data-screen="home" data-href="home.html"
+          class="nav-button flex flex-col items-center py-2 px-3 rounded-lg transition-colors text-gray-600">
+          <i data-lucide="home" class="w-6 h-6 mb-1"></i>
+          <span class="text-xs">ホーム</span>
+        </button>
+
+        <button data-screen="events" data-href="events.html"
+          class="nav-button flex flex-col items-center py-2 px-3 rounded-lg transition-colors text-gray-600">
+          <i data-lucide="calendar" class="w-6 h-6 mb-1"></i>
+          <span class="text-xs">イベント</span>
+        </button>
+
+        <button data-screen="board" data-href="board.html"
+          class="nav-button flex flex-col items-center py-2 px-3 rounded-lg transition-colors text-blue-600 bg-blue-50">
+          <i data-lucide="message-square" class="w-6 h-6 mb-1"></i>
+          <span class="text-xs">掲示板</span>
+        </button>
+
+        <button data-screen="reports" data-href="reports.html"
+          class="nav-button flex flex-col items-center py-2 px-3 rounded-lg transition-colors text-gray-600">
+          <i data-lucide="file-text" class="w-6 h-6 mb-1"></i>
+          <span class="text-xs">報告書</span>
+        </button>
+
+        <button data-screen="career" data-href="career.html"
+          class="nav-button flex flex-col items-center py-2 px-3 rounded-lg transition-colors text-gray-600">
+          <i data-lucide="building-2" class="w-6 h-6 mb-1"></i>
+          <span class="text-xs">キャリア</span>
+        </button>
+
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    function initializePostsPage() {
+      if (window.lucide) {
+        lucide.createIcons();
+      }
+
+      const navButtons = document.querySelectorAll('.nav-button');
+
+      navButtons.forEach(button => {
+        if (button.dataset.listenerAdded === "true") return;
+
+        button.addEventListener('click', () => {
+          const href = button.getAttribute('data-href');
+
+          if (href) {
+            window.location.href = href;
+            return;
+          }
+
+          const screenId = button.getAttribute('data-screen');
+          navigateTo(screenId);
+        });
+
+        button.dataset.listenerAdded = "true";
+      });
+
+      setupPostSearch();
+      navigateTo('board');
+    }
+
+    function navigateTo(screenId) {
+      document.querySelectorAll('.screen').forEach(screen => {
+        screen.classList.remove('active');
+      });
+
+      const target = document.getElementById(screenId);
+      if (target) target.classList.add('active');
+
+      updateNavStyles(screenId);
+      window.scrollTo(0, 0);
+    }
+
+    function updateNavStyles(activeScreenId) {
+      document.querySelectorAll('.nav-button').forEach(button => {
+        if (button.dataset.screen === activeScreenId) {
+          button.classList.add('text-blue-600', 'bg-blue-50');
+          button.classList.remove('text-gray-600');
+        } else {
+          button.classList.add('text-gray-600');
+          button.classList.remove('text-blue-600', 'bg-blue-50');
+        }
+      });
+    }
+
+    function setupPostSearch() {
+      const searchInput = document.getElementById('post-search-input');
+      const noSearchResult = document.getElementById('no-search-result');
+
+      if (!searchInput) return;
+
+      searchInput.oninput = () => {
+        const postCards = document.querySelectorAll('.post-card');
+        const keyword = searchInput.value.trim().toLowerCase();
+        let visibleCount = 0;
+
+        postCards.forEach(card => {
+          const searchText = card.dataset.search || "";
+
+          if (searchText.includes(keyword)) {
+            card.classList.remove('hidden');
+            visibleCount++;
+          } else {
+            card.classList.add('hidden');
+          }
+        });
+
+        if (!noSearchResult) return;
+
+        if (visibleCount === 0) {
+          noSearchResult.classList.remove('hidden');
+        } else {
+          noSearchResult.classList.add('hidden');
+        }
+      };
+    }
+  </script>
+
+</body>
+</html>

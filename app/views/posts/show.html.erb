@@ -1,10 +1,90 @@
-<p style="color: green"><%= notice %></p>
+<% content_for :title, @post.title %>
 
-<%= render @post %>
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title><%= @post.title %> - 島大キャリアナビ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
 
-<div>
-  <%= link_to "Edit this post", edit_post_path(@post) %> |
-  <%= link_to "Back to posts", posts_path %>
+<body class="bg-gray-100">
+  <div class="max-w-md mx-auto bg-white min-h-screen pb-20">
 
-  <%= button_to "Destroy this post", @post, method: :delete %>
-</div>
+    <!-- ヘッダー -->
+    <div class="bg-white shadow-sm p-4 flex items-center space-x-3 sticky top-0 z-10">
+      <%= link_to posts_path, class: "p-1 rounded-full hover:bg-gray-100 transition-colors" do %>
+        <svg class="w-6 h-6 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+        </svg>
+      <% end %>
+
+      <h1 class="text-base font-bold text-gray-800 flex-1 truncate">
+        <%= @post.title %>
+      </h1>
+    </div>
+
+    <!-- 本文エリア -->
+    <div class="p-4 space-y-4">
+
+      <!-- タイトル -->
+      <div>
+        <p class="text-xs text-gray-400 mb-1">タイトル</p>
+        <input
+          type="text"
+          value="<%= @post.title %>"
+          readonly
+          class="w-full border border-gray-200 rounded-2xl p-4 text-sm bg-white text-gray-800 outline-none"
+        >
+      </div>
+
+      <!-- 投稿内容 -->
+      <div>
+        <p class="text-xs text-gray-400 mb-1">投稿内容</p>
+        <textarea
+          readonly
+          rows="7"
+          class="w-full border border-gray-200 rounded-2xl p-4 text-sm leading-relaxed bg-white text-gray-800 outline-none resize-none"
+        ><%= @post.body %></textarea>
+      </div>
+
+      <!-- 会社名 -->
+      <div>
+        <p class="text-xs text-gray-400 mb-1">会社名</p>
+        <input
+          type="text"
+          value="<%= @post.company_name %>"
+          readonly
+          class="w-full border border-gray-200 rounded-2xl p-4 text-sm bg-white text-gray-800 outline-none"
+        >
+      </div>
+
+      <div class="flex items-center justify-between border-t border-gray-100 pt-4">
+        <span class="text-sm text-gray-500"><%= @post.likes_count %> 件のいいね</span>
+        <% if user_signed_in? %>
+          <%= button_to like_post_path(@post), method: :post,
+            class: "px-4 py-2 rounded-full border border-pink-200 text-pink-600 text-sm font-semibold hover:bg-pink-50 transition" do %>
+            <%= @post.post_likes.exists?(user: current_user) ? "♥ いいね済み" : "♡ いいね" %>
+          <% end %>
+        <% else %>
+          <%= link_to "ログインしていいね", new_user_session_path,
+            class: "text-sm text-pink-600 hover:underline" %>
+        <% end %>
+      </div>
+
+      <!-- 操作ボタン -->
+      <div class="pt-4 flex justify-end gap-3">
+        <%= link_to "編集する", edit_post_path(@post),
+          class: "px-4 py-2 rounded-full border border-blue-300 text-blue-600 text-sm font-semibold hover:bg-blue-50 transition" %>
+
+        <%= button_to "削除する", @post,
+          method: :delete,
+          form: { data: { turbo_confirm: "この投稿を削除しますか？" } },
+          class: "px-4 py-2 rounded-full bg-red-500 text-white text-sm font-semibold hover:bg-red-600 transition" %>
+      </div>
+
+    </div>
+  </div>
+</body>
+</html>

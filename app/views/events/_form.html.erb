@@ -1,43 +1,50 @@
-<%= form_with(model: event) do |form| %>
-  <% if event.errors.any? %>
-    <div style="color: red">
-      <h2><%= pluralize(event.errors.count, "error") %> prohibited this event from being saved:</h2>
 
-      <ul>
-        <% event.errors.each do |error| %>
-          <li><%= error.full_message %></li>
+<div style="background-color: #F5F3EA; padding: 30px 15px; border-radius: 16px;">
+  <div style="width: 100%; max-width: 460px; margin: 0 auto;">
+
+  
+    <div style="background: #FFFFFF; padding: 25px; border-radius: 16px; box-shadow: 0 4px 16px rgba(40,77,64,0.08);">
+      <%= form_with(model: event) do |form| %>
+        <% if event.errors.any? %>
+          <div style="color: #B42318; margin-bottom: 20px;">
+            <h2><%= pluralize(event.errors.count, "error") %> prohibited this event from being saved:</h2>
+            <ul>
+              <% event.errors.each do |error| %>
+                <li><%= error.full_message %></li>
+              <% end %>
+            </ul>
+          </div>
         <% end %>
-      </ul>
+
+        <div style="margin-bottom: 20px;">
+          <%= form.label :title, "イベント名", style: "display: block; color: #344B40; font-weight: 600; margin-bottom: 8px;" %>
+          <%= form.text_field :title, style: "width: 100%; box-sizing: border-box; padding: 12px; border: 1px solid #D8E1D9; border-radius: 8px; font-size: 15px; background: #FFFFFF;" %>
+        </div>
+
+        <div style="margin-bottom: 20px;">
+          <%= form.label :body, "イベント内容", style: "display: block; color: #344B40; font-weight: 600; margin-bottom: 8px;" %>
+          <%= form.text_field :body, style: "width: 100%; box-sizing: border-box; padding: 12px; border: 1px solid #D8E1D9; border-radius: 8px; font-size: 15px; background: #FFFFFF;" %>
+        </div>
+
+        <div style="margin-bottom: 20px;">
+          <%= form.label :place, "開催場所", style: "display: block; color: #344B40; font-weight: 600; margin-bottom: 8px;" %>
+          <%= form.text_field :place, style: "width: 100%; box-sizing: border-box; padding: 12px; border: 1px solid #D8E1D9; border-radius: 8px; font-size: 15px; background: #FFFFFF;" %>
+        </div>
+
+        <div style="margin-bottom: 20px;">
+          <%= form.label :time, "開催日時", style: "display: block; color: #344B40; font-weight: 600; margin-bottom: 8px;" %>
+          <%= form.datetime_field :time, style: "width: 100%; box-sizing: border-box; padding: 12px; border: 1px solid #D8E1D9; border-radius: 8px; font-size: 15px; background: #FFFFFF;" %>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 25px; color: #344B40;">
+          <%= form.checkbox :online, style: "width: 17px; height: 17px; accent-color: #477B68;" %>
+          <%= form.label :online, "オンライン開催", style: "font-weight: 500;" %>
+        </div>
+
+        <div>
+          <%= form.submit "保存する", style: "width: 100%; padding: 13px; background: #477B68; color: white; border: none; border-radius: 9px; font-size: 16px; font-weight: 600; cursor: pointer;" %>
+        </div>
+      <% end %>
     </div>
-  <% end %>
-
-  <div>
-    <%= form.label :title, style: "display: block" %>
-    <%= form.text_field :title %>
   </div>
-
-  <div>
-    <%= form.label :body, style: "display: block" %>
-    <%= form.text_field :body %>
-  </div>
-
-  <div>
-    <%= form.label :place, style: "display: block" %>
-    <%= form.text_field :place %>
-  </div>
-
-  <div>
-    <%= form.label :time, style: "display: block" %>
-    <%= form.datetime_field :time %>
-  </div>
-
-  <div>
-    <%= form.label :online, style: "display: block" %>
-    <%= form.checkbox :online %>
-  </div>
-
-
-  <div>
-    <%= form.submit %>
-  </div>
-<% end %>
+</div>
