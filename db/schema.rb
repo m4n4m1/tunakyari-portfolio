@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_06_02_092128) do
+ActiveRecord::Schema[8.0].define(version: 2026_11_10_100000) do
   create_table "events", force: :cascade do |t|
     t.string "title"
     t.string "body"
@@ -21,6 +21,16 @@ ActiveRecord::Schema[8.0].define(version: 2026_06_02_092128) do
     t.string "place"
   end
 
+  create_table "post_likes", force: :cascade do |t|
+    t.integer "post_id", null: false
+    t.integer "user_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["post_id", "user_id"], name: "index_post_likes_on_post_id_and_user_id", unique: true
+    t.index ["post_id"], name: "index_post_likes_on_post_id"
+    t.index ["user_id"], name: "index_post_likes_on_user_id"
+  end
+
   create_table "posts", force: :cascade do |t|
     t.string "title"
     t.string "body"
@@ -28,6 +38,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_06_02_092128) do
     t.integer "user_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "likes_count", default: 0, null: false
   end
 
   create_table "reports", force: :cascade do |t|
@@ -64,4 +75,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_06_02_092128) do
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
   end
+
+  add_foreign_key "post_likes", "posts"
+  add_foreign_key "post_likes", "users"
 end

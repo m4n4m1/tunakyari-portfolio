@@ -5,6 +5,7 @@ Rails.application.routes.draw do
   
   resources :posts do
     get 'submitted', on: :collection
+    post :like, on: :member
   end
   
   resources :events do
@@ -31,7 +32,7 @@ Rails.application.routes.draw do
 
   get 'es_pre', to: 'es_pre#es_pre'
 
-  get "/career/roadmap", to: "career#roadmap"
+  get "/career/roadmap", to: "career#roadmap", as: :career_roadmap
 
   get "/home", to: "home#home"
 
@@ -46,4 +47,3 @@ Rails.application.routes.draw do
   # root to: redirect("/users/sign_in")
 
 end
-
