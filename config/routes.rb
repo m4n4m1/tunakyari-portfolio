@@ -1,20 +1,17 @@
 Rails.application.routes.draw do
-  devise_for :users
   # devise_for :user2s
   resources :reports
+  resources :posts
   
-  resources :posts do
-    get 'submitted', on: :collection
-    post :like, on: :member
-  end
-  
+  # eventsのリソース設定をブロックに変更し、toggle_interestを追加
   resources :events do
-    member do 
+    member do
       post :toggle_interest
     end
   end
 
   resources :users
+  
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
@@ -27,23 +24,15 @@ Rails.application.routes.draw do
 
   # Defines the root path route ("/")
   # root "posts#index"
+<<<<<<< HEAD
 
-  root "home#home"
-
-  get 'es_pre', to: 'es_pre#es_pre'
-
-  get "/career/roadmap", to: "career#roadmap", as: :career_roadmap
-
-  get "/home", to: "home#home"
+  get "/login", to: "users#login"
 
   get "/career", to: "career_center#career_center"
-
-  # get "/", to: "users#index"
-
-  devise_scope :user do
-  get "/", to: "devise/sessions#new", as: :root_login
-  end
-
-  # root to: redirect("/users/sign_in")
+  #ホームへのルート
+  get "/", to: "home#home"
 
 end
+=======
+end
+>>>>>>> origin/main

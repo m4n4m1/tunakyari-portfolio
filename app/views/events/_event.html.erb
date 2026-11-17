@@ -1,50 +1,26 @@
-<!-- app/views/events/_event.html.erb -->
-<div id="<%= dom_id(event) %>" class="group">
-  <h2 class="text-lg font-bold mb-2 text-gray-800"><%= h event.title %></h2>
+<script src="https://unpkg.com/lucide@latest"></script>
+<div id="<%= dom_id event %>">
+  <h2 class="text-lg font-bold mb-2 text-gray-800">
+    <%= event.title %>
+  </h2>
 
-  <div class="text-sm text-gray-600 mb-3 space-y-2">
-    <%# 日時表示（nil 安全） %>
-    <p class="flex items-center gap-2" aria-hidden="false">
-      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="clock" class="lucide lucide-clock w-4 h-4 text-gray-500">
-        <path d="M12 6v6l4 2"></path><circle cx="12" cy="12" r="10"></circle>
-      </svg>
-      <span class="sr-only">開催日時</span>
-      <span>
-        <% if event.time.present? %>
-          <%= event.time.in_time_zone.strftime("%Y/%m/%d (%a) %H:%M") %>
-        <% else %>
-          日時未定
-        <% end %>
-      </span>
-    </p>
+  <p>
+    <%= event.body %>
+  </p>
 
-    <%# 会場表示 %>
-    <p class="flex items-center gap-2">
-      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="map-pin" class="lucide lucide-map-pin w-4 h-4 text-gray-500">
-        <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"></path><circle cx="12" cy="10" r="3"></circle>
-      </svg>
-      <span class="sr-only">会場</span>
-      <span><%= event.place.presence || (event.online? ? 'オンライン' : '会場未設定') %></span>
-    </p>
-  </div>
+  <p class="text-sm text-gray-600 mb-1 flex items-center">
+    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="clock" class="lucide lucide-clock w-4 h-4 mr-1"><path d="M12 6v6l4 2"></path><circle cx="12" cy="12" r="10"></circle></svg>
+    <%= event.time %>
+  </p>
 
-  <%# 本文（改行を保持してサニタイズ） %>
-  <div class="prose prose-sm text-gray-700 mb-3">
-    <%= simple_format(sanitize(event.body.to_s, tags: %w(strong em a br p), attributes: %w(href title target rel))) %>
-  </div>
+  <p class="text-sm text-gray-600 mb-3 flex items-center">
+    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="map-pin" class="lucide lucide-map-pin w-4 h-4 mr-1"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"></path><circle cx="12" cy="10" r="3"></circle></svg>
+    <%= event.place %>
+  </p>
 
-  <%# タグ / 種別バッジ %>
-  <div class="flex items-center gap-2">
-    <% if event.online %>
-      <span class="px-2 py-1 rounded-full text-xs font-medium bg-purple-100 text-purple-700" role="status" aria-label="オンラインイベント">オンライン</span>
-    <% else %>
-      <span class="px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-700" role="status" aria-label="対面イベント">対面</span>
-    <% end %>
-
-    <% if event.respond_to?(:tags) && event.tags.present? %>
-      <% event.tags.first(3).each do |t| %>
-        <span class="text-xs bg-gray-100 text-gray-700 px-2 py-0.5 rounded-full"><%= h t %></span>
-      <% end %>
-    <% end %>
-  </div>
+  <% if event.online %>
+    <span class="px-2 py-1 rounded-full text-xs font-medium bg-purple-100 text-purple-700">オンライン</span>
+  <% else %>
+    <span class="px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-700">対面</span>
+  <% end %>
 </div>

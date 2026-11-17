@@ -1,439 +1,87 @@
-<!-- app/views/events/index.html.erb -->
-<!doctype html>
-<html lang="ja">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>イベントカレンダー</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <style>
-    .card-radius { border-radius: 1rem; }
-    .shadow-soft { box-shadow: 0 8px 24px rgba(15,23,42,0.06); }
-    :focus { outline: 3px solid rgba(59,130,246,0.18); outline-offset: 2px; }
-  </style>
-</head>
-<body class="bg-gray-50 text-gray-800 antialiased">
-  <div class="container mx-auto px-4 py-6 max-w-6xl">
+<script src="https://cdn.tailwindcss.com"></script>
+<p style="color: green"><%= notice %></p>
 
-    <!-- フラッシュ -->
-    <% if notice.present? %>
-      <div class="mb-4 p-3 rounded-md bg-green-50 text-green-800"><%= notice %></div>
-    <% end %>
+<% content_for :title, "Events" %>
 
-    <!-- ヘッダー: タイトル / 表示切替 / フィルタ / 日付移動 -->
-    <div class="bg-white p-4 card-radius shadow-sm sticky top-4 z-20 mb-6">
-      <div class="flex items-center justify-between">
-        <h1 class="text-2xl font-bold">イベントカレンダー</h1>
-        <div class="flex items-center gap-3">
-          <%= link_to "New event", new_event_path, class: "hidden sm:inline-block bg-blue-600 text-white px-4 py-2 rounded-full shadow-lg" %>
-        </div>
-      </div>
-
-      <div class="mt-3 flex flex-wrap items-center gap-3">
-        <!-- 表示切替 -->
-        <div class="flex items-center gap-2">
-          <%= link_to "週表示", events_path(request.query_parameters.merge(view: 'week', start_date: @start_date.to_s)), class: "px-3 py-1 rounded-full text-sm #{@view_mode == 'week' ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-700'}" %>
-          <%= link_to "月表示", events_path(request.query_parameters.merge(view: 'month', start_date: @start_date.to_s)), class: "px-3 py-1 rounded-full text-sm #{@view_mode == 'month' ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-700'}" %>
-        </div>
-
-        <!-- フィルタ -->
-        <div class="flex items-center gap-2">
-          <%= link_to "全学部", events_path(request.query_parameters.merge(filter: nil)), class: "px-3 py-1 rounded-full text-sm #{params[:filter].blank? ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-700'}" %>
-          <%= link_to "対面", events_path(request.query_parameters.merge(filter: :in_person)), class: "px-3 py-1 rounded-full text-sm #{params[:filter] == 'in_person' ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-700'}" %>
-          <%= link_to "オンライン", events_path(request.query_parameters.merge(filter: :online)), class: "px-3 py-1 rounded-full text-sm #{params[:filter] == 'online' ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-700'}" %>
-          <%= link_to "興味あり", events_path(request.query_parameters.merge(filter: :interested)), class: "px-3 py-1 rounded-full text-sm #{params[:filter] == 'interested' ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-700'}" %>
-        </div>
-      </div>
-
-      <!-- 日付移動 -->
-      <div class="mt-4 flex items-center justify-between">
-        <% if @view_mode == 'month' %>
-          <div class="flex items-center gap-2">
-            <%= link_to events_path(request.query_parameters.merge(view: 'month', start_date: (@start_date - 1.month).to_s)), class: "text-gray-600 text-sm hover:text-blue-600 px-2 py-1 rounded-md" do %>
-              前の月
-            <% end %>
-            <div class="font-bold text-gray-800"><%= @start_date.strftime("%Y年 %m月") %></div>
-            <%= link_to events_path(request.query_parameters.merge(view: 'month', start_date: (@start_date + 1.month).to_s)), class: "text-gray-600 text-sm hover:text-blue-600 px-2 py-1 rounded-md" do %>
-              次の月
-            <% end %>
-          </div>
-        <% else %>
-          <div class="flex items-center gap-2">
-            <%= link_to events_path(request.query_parameters.merge(view: 'week', start_date: (@start_date - 1.week).to_s)), class: "text-gray-600 text-sm hover:text-blue-600 px-2 py-1 rounded-md" do %>
-              前の週
-            <% end %>
-            <div class="font-bold text-gray-800"><%= @start_date.strftime("%m/%d") %> 〜 <%= @end_date.strftime("%m/%d") %></div>
-            <%= link_to events_path(request.query_parameters.merge(view: 'week', start_date: (@start_date + 1.week).to_s)), class: "text-gray-600 text-sm hover:text-blue-600 px-2 py-1 rounded-md" do %>
-              次の週
-            <% end %>
-          </div>
-        <% end %>
-
-        <div class="text-sm text-gray-500">表示: <%= @view_mode == 'month' ? '月間' : '週間' %></div>
-      </div>
+<div id="events" class="min-h-screen pb-20 bg-gray-50">
+  <div class="bg-white shadow-sm p-4 sticky top-0 z-10">
+    <div class="flex items-center justify-between mb-4">
+      <h1 class="text-xl font-bold text-gray-800">イベントカレンダー</h1>
     </div>
 
-    <!-- メイン: 週表示 or 月表示 -->
-    <div class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-6">
-      <!-- 左: イベント一覧（週表示）または月表示の詳細（右カラムは共通） -->
-      <div class="md:col-span-2 space-y-6">
-        <% if @view_mode == 'week' %>
-          <!-- 週表示: イベントを時系列でリスト -->
-          <div id="events-list" class="space-y-6">
-            <% if @events.any? %>
-              <% @events.each do |event| %>
-                <div class="bg-white rounded-2xl shadow-soft p-6 relative">
-                  <div class="flex items-start justify-between">
-                    <div class="flex-1">
-                      <a href="<%= event_path(event) %>" class="block">
-                        <%= render event %>
-                      </a>
-                      <div class="mt-3 text-sm text-gray-500">
-                        <span class="font-medium"><%= event.time.strftime("%m/%d %H:%M") rescue '' %></span>
-                        <span class="mx-2">•</span>
-                        <span><%= event.place.presence || (event.online? ? 'オンライン' : '会場未設定') %></span>
-                      </div>
-                    </div>
-
-                    <div class="ml-4 flex-shrink-0">
-                      <% is_interested = session[:interested_events]&.include?(event.id) %>
-                      <%= button_to toggle_interest_event_path(event), method: :post, class: "inline-flex items-center px-3 py-1 rounded-lg text-white text-sm font-bold transition duration-200 #{is_interested ? 'bg-orange-500 hover:bg-orange-600' : 'bg-blue-600 hover:bg-blue-700'}" do %>
-                        <%= is_interested ? '★ 興味あり (済)' : '興味あり' %>
-                      <% end %>
-                    </div>
-                  </div>
-                </div>
-              <% end %>
-            <% else %>
-              <div class="text-center text-gray-500 py-10 bg-white rounded-2xl shadow-soft">
-                この期間のイベントはありません
-              </div>
-            <% end %>
-          </div>
-
-        <% else %>
-          <!-- 月表示: カレンダーグリッド -->
-          <div class="bg-white p-4 rounded-2xl shadow-soft">
-            <!-- 曜日ヘッダー -->
-            <div class="grid grid-cols-7 gap-2 text-xs text-gray-600 mb-2">
-              <% %w(月 火 水 木 金 土 日).each do |d| %>
-                <div class="text-center font-medium"><%= d %></div>
-              <% end %>
-            </div>
-
-            <!-- カレンダーマトリクス -->
-            <div class="grid grid-cols-7 gap-2">
-              <% month_calendar_matrix(@start_date).each do |week| %>
-                <% week.each do |date| %>
-                  <% is_current_month = (date.month == @start_date.month) %>
-                  <div class="min-h-[120px] border rounded-lg p-2 flex flex-col justify-start <%= is_current_month ? 'bg-white' : 'bg-gray-50 text-gray-400' %>">
-                    <div class="flex items-center justify-between">
-                      <div class="text-sm font-medium"><%= date.day %></div>
-                      <% events_for_day = @events_by_date && @events_by_date[date] || [] %>
-                      <% if events_for_day.any? %>
-                        <div class="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full"><%= events_for_day.size %></div>
-                      <% end %>
-                    </div>
-
-                    <div class="mt-2 space-y-1 text-xs overflow-hidden">
-                      <% events_for_day.first(3).each do |ev| %>
-                        
-<button
-  type="button"
-  class="calendar-event block w-full text-left truncate rounded px-1 text-gray-700 hover:bg-blue-50 hover:text-blue-600"
-  data-event-id="<%= ev.id %>"
-  data-event-delete-url="<%= event_path(ev) %>"
-  data-event-edit-url="<%= edit_event_path(ev) %>"
-  data-event-title="<%= ev.title %>"
-  data-event-time="<%= ev.time&.strftime('%Y年%m月%d日 %H:%M') %>"
-  data-event-place="<%= ev.place.presence || (ev.online? ? 'オンライン' : '会場未設定') %>"
-  data-event-body="<%= ev.body %>"
-  data-event-online="<%= ev.online? ? 'オンライン開催' : '対面開催' %>"
->
-  <span class="font-medium"><%= ev.title %></span>
-  <span class="text-gray-500"><%= ev.time&.strftime("%H:%M") %></span>
-</button>
-
-                      <% end %>
-
-                      <% if events_for_day.size > 3 %>
-                        <div class="text-xs text-gray-500 mt-1">
-                          <%= link_to "#{events_for_day.size - 3} 件の他のイベント", events_path(request.query_parameters.merge(view: 'month', start_date: @start_date.to_s, day: date.to_s)), class: "text-sm text-blue-600" %>
-                        </div>
-                      <% end %>
-                    </div>
-                  </div>
-                <% end %>
-              <% end %>
-            </div>
-          </div>
-        <% end %>
-      </div>
-
-<!-- 右: 選択したイベントの詳細 -->
-<aside class="space-y-6">
-  <div class="bg-white p-6 rounded-2xl shadow-soft lg:sticky lg:top-28">
-    <h2 class="text-lg font-bold mb-4">イベント詳細</h2>
-
-    <div id="event-detail-empty" class="py-8 text-center text-gray-500">
-      <p class="text-3xl mb-3">📅</p>
-      <p class="font-medium">イベントを選択してください</p>
-      <p class="text-sm mt-2">左のカレンダーからイベントを押すと、ここに詳細が表示されます。</p>
-    </div>
-
-    <div id="event-detail-content" class="hidden">
-      <h3 id="detail-title" class="text-xl font-bold text-gray-800 break-words"></h3>
-
-      <div class="mt-4 space-y-4 text-sm">
-        <div>
-          <p class="text-gray-500 mb-1">開催日時</p>
-          <p id="detail-time" class="font-medium whitespace-pre-wrap"></p>
-        </div>
-
-        <div>
-          <p class="text-gray-500 mb-1">開催場所</p>
-          <p id="detail-place" class="font-medium whitespace-pre-wrap break-words"></p>
-        </div>
-
-        <div>
-          <p class="text-gray-500 mb-1">開催形式</p>
-          <p id="detail-online" class="font-medium"></p>
-        </div>
-
-        <div>
-          <p class="text-gray-500 mb-1">イベント内容</p>
-          <p id="detail-body" class="whitespace-pre-wrap break-words leading-relaxed"></p>
-        </div>
-      </div>
-        
-      <form id="delete-event-form" method="post" action="" class="mt-6 flex justify-end">
-        <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
-        <input type="hidden" name="_method" value="delete">
-
-        <button
-          type="submit"
-          class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg"
-        >
-          イベントを削除
-        </button>
-      </form>
+    <div class="flex space-x-2 mb-4">
+      <%= link_to "全学部", events_path(request.query_parameters.merge(filter: nil)), class: "filter-button px-3 py-1 rounded-full text-sm #{params[:filter].blank? ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-700'}" %>
+      <%= link_to "対面", events_path(request.query_parameters.merge(filter: :in_person)), class: "filter-button px-3 py-1 rounded-full text-sm #{params[:filter] == 'in_person' ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-700'}" %>
+      <%= link_to "オンライン", events_path(request.query_parameters.merge(filter: :online)), class: "filter-button px-3 py-1 rounded-full text-sm #{params[:filter] == 'online' ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-700'}" %>
       
-<div class="mt-6 flex flex-wrap justify-end gap-3">
-  <a id="edit-event-link"
-     href="#"
-     class="rounded-lg bg-blue-600 px-4 py-2 text-white hover:bg-blue-700">
-    編集する
-  </a>
+      <%= link_to "興味あり", events_path(request.query_parameters.merge(filter: :interested)), class: "filter-button px-3 py-1 rounded-full text-sm #{params[:filter] == 'interested' ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-700'}" %>
+    </div>
 
-  <button type="button"
-          id="back-to-calendar"
-          class="rounded-lg border border-gray-300 px-4 py-2 text-gray-700 hover:bg-gray-100">
-    カレンダーに戻る
-  </button>
-</div>
+    <div id="date-selector" class="flex items-center justify-between mt-4">
+      <%= link_to events_path(request.query_parameters.merge(start_date: @start_date - 1.week)), class: "text-gray-600 text-sm hover:text-blue-600 px-2 py-1 rounded-md text-center" do %>
+        Last<br>1Week
+      <% end %>
 
+      <span id="week-display" class="font-bold text-gray-800 text-base">
+        <%= @start_date.strftime("%m/%d") %> ~ <%= @end_date.strftime("%m/%d") %>
+      </span>
 
-      </div>
+      <%= link_to events_path(request.query_parameters.merge(start_date: @start_date + 1.week)), class: "text-gray-600 text-sm hover:text-blue-600 px-2 py-1 rounded-md text-center" do %>
+        Next<br>1Week
+      <% end %>
     </div>
   </div>
-</aside>
 
-    </div>
+  <div id="events-list" class="p-4 space-y-4">
+    <% if @events.any? %>
+      <% @events.each do |event| %>
+        <div class="bg-white rounded-2xl shadow-xl max-w-md w-full mx-auto mb-6 p-6 relative">
+          <a href="<%= event_path(event) %>">
+            <%= render event %>
+          </a>
+          
+          <% is_interested = session[:interested_events]&.include?(event.id) %>
+      
+          <%= button_to toggle_interest_event_path(event), method: :post, class: "interest-button mt-2 px-3 py-1 rounded-lg text-white text-sm font-bold transition duration-200 #{is_interested ? 'bg-orange-500 hover:bg-orange-600' : 'bg-blue-600 hover:bg-blue-700'}" do %>
+            <% if is_interested %>
+              ★ 興味あり (済)
+            <% else %>
+              興味あり
+            <% end %>
+          <% end %>
 
-    <!-- モバイル用 New ボタン -->
-    <div class="fixed bottom-6 right-4 sm:hidden">
-      <%= link_to "New", new_event_path, class: "bg-blue-600 text-white px-4 py-2 rounded-full shadow-lg" %>
-    </div>
-
-    <!-- フッター -->
-    <footer class="mt-10 text-center text-sm text-gray-500">
-      主催: サンプルイベント実行委員会 ・ お問い合わせ: info@example.com
-    </footer>
-  </div>
-
-  <!-- 登録モーダル（簡易） -->
-  <div id="modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black bg-opacity-40">
-    <div class="bg-white rounded-xl max-w-lg w-full mx-4 p-6 shadow-lg">
-      <h3 class="text-lg font-semibold">参加登録</h3>
-      <form id="register" class="mt-4" novalidate>
-        <label class="block text-sm font-medium">お名前 <span class="text-red-500">*</span></label>
-        <input id="name" name="name" type="text" required class="mt-1 w-full px-3 py-2 border rounded-lg" placeholder="例: 魁音 太郎">
-        <label class="block text-sm font-medium mt-3">メールアドレス <span class="text-red-500">*</span></label>
-        <input id="email" name="email" type="email" required class="mt-1 w-full px-3 py-2 border rounded-lg" placeholder="example@example.com">
-        <div class="mt-4 flex justify-end gap-2">
-          <button type="button" id="close-modal" class="px-4 py-2 rounded-lg border">キャンセル</button>
-          <button type="submit" class="px-4 py-2 rounded-lg bg-blue-600 text-white">登録する</button>
         </div>
-      </form>
-    </div>
-  </div>
-<!-- 削除確認モーダル -->
-<div id="delete-confirm-modal"
-     class="fixed inset-0 z-50 hidden items-center justify-center bg-gray-900/50 px-4">
-
-  <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
-
-    <div class="flex items-center gap-4">
-      <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-red-50">
-        <span class="text-2xl text-red-600">!</span>
+      <% end %>
+    <% else %>
+      <div class="text-center text-gray-500 py-10">
+        この期間のイベントはありません
       </div>
-
-      <div>
-        <h2 class="text-lg font-bold text-gray-800">
-          イベントを削除しますか？
-        </h2>
-        <p class="mt-1 text-sm text-gray-500">
-          この操作は取り消せません。
-        </p>
-      </div>
-    </div>
-
-    <p class="mt-5 break-words text-sm leading-6 text-gray-600">
-      「<span id="delete-confirm-event-title"></span>」を削除します。
-    </p>
-
-    <div class="mt-6 flex justify-end gap-3">
-      <button
-        type="button"
-        id="cancel-delete"
-        class="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
-      >
-        キャンセル
-      </button>
-
-      <button
-        type="button"
-        id="confirm-delete"
-        class="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700"
-      >
-        削除する
-      </button>
-    </div>
-
+    <% end %>
   </div>
 </div>
 
-  <script>
-  (function () {
-    // モーダル開閉（簡易）
-    const modal = document.getElementById('modal');
-    const openBtn = document.getElementById('open-register');
-    const closeBtn = document.getElementById('close-modal');
-    if(openBtn){
-      openBtn.addEventListener('click', ()=> {
-        modal.classList.remove('hidden'); modal.classList.add('flex');
-        modal.setAttribute('aria-hidden','false');
-        document.getElementById('name').focus();
-      });
-    }
-    if(closeBtn){
-      closeBtn.addEventListener('click', ()=> {
-        modal.classList.add('hidden'); modal.classList.remove('flex');
-        modal.setAttribute('aria-hidden','true');
-      });
-    }
-    document.addEventListener('keydown', (e)=> {
-      if(e.key === 'Escape' && !modal.classList.contains('hidden')){
-        modal.classList.add('hidden'); modal.classList.remove('flex');
-      }
-    });
-    
-  // カレンダーでイベントを選択したとき、右側に詳細を表示する
-document.addEventListener('click', (e) => {
-  const button = e.target.closest('.calendar-event');
+<div class="fixed bottom-4 right-4">
+  <%= link_to "New event", new_event_path, class: "bg-blue-600 text-white px-4 py-2 rounded-full shadow-lg" %>
+</div>
 
-  if (!button) return;
-
-  const data = button.dataset;
-  document.getElementById('delete-event-form').action = data.eventDeleteUrl;
-  document.getElementById('edit-event-link').href = data.eventEditUrl;
-  document.getElementById('detail-title').textContent =
-    data.eventTitle || 'イベント名未設定';
-
-  document.getElementById('detail-time').textContent =
-    data.eventTime || '日時未設定';
-
-  document.getElementById('detail-place').textContent =
-    data.eventPlace || '場所未設定';
-
-  document.getElementById('detail-online').textContent =
-    data.eventOnline || '未設定';
-
-  document.getElementById('detail-body').textContent =
-    data.eventBody || 'イベント内容は登録されていません。';
-
-  document.getElementById('event-detail-empty').classList.add('hidden');
-  document.getElementById('event-detail-content').classList.remove('hidden');
-
-  document.querySelectorAll('.calendar-event').forEach(item => {
-    item.classList.remove('bg-blue-100');
-  });
-
-  button.classList.add('bg-blue-100');
-});
-
-  
-const deleteForm = document.getElementById('delete-event-form');
-const deleteModal = document.getElementById('delete-confirm-modal');
-const cancelDeleteButton = document.getElementById('cancel-delete');
-const confirmDeleteButton = document.getElementById('confirm-delete');
-const deleteConfirmTitle = document.getElementById('delete-confirm-event-title');
-
-if (deleteForm && deleteModal && cancelDeleteButton && confirmDeleteButton && deleteConfirmTitle) {
-  // 削除ボタンを押したら確認画面を開く
-  deleteForm.addEventListener('submit', (e) => {
-    e.preventDefault();
-
-    const title = document.getElementById('detail-title').textContent;
-    deleteConfirmTitle.textContent = title;
-
-    deleteModal.classList.remove('hidden');
-    deleteModal.classList.add('flex');
-  });
-
-  // キャンセル
-  cancelDeleteButton.addEventListener('click', () => {
-    deleteModal.classList.add('hidden');
-    deleteModal.classList.remove('flex');
-  });
-
-  // 削除を確定
-  confirmDeleteButton.addEventListener('click', () => {
-    deleteForm.submit();
-  });
-
-  // モーダルの背景を押して閉じる
-  deleteModal.addEventListener('click', (e) => {
-    if (e.target === deleteModal) {
-      deleteModal.classList.add('hidden');
-      deleteModal.classList.remove('flex');
-    }
-  });
-
-  // Escapeキーで閉じる
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') {
-      deleteModal.classList.add('hidden');
-      deleteModal.classList.remove('flex');
-    }
-  });
-}
-
-const backButton = document.getElementById('back-to-calendar');
-
-if (backButton) {
-  backButton.addEventListener('click', () => {
-    document.getElementById('event-detail-content').classList.add('hidden');
-    document.getElementById('event-detail-empty').classList.remove('hidden');
-
-    document.querySelectorAll('.calendar-event').forEach(item => {
-      item.classList.remove('bg-blue-100');
-    });
-  });
-}
-  })();
-  </script>
-  
-
-</body>
-</html>
+<script>
+            const navTargetMap = {
+                home: '/',
+                events: '/events',
+                board: '/posts',
+                reports: '/reports',
+                career: '/career'
+            };
+            navButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const screenId = button.getAttribute('data-screen');
+                    const href = navTargetMap[screenId];
+                    if (href) {
+                        window.location.href = href;
+                        return;
+                    }
+                  
+                    navigateTo(screenId);
+                });
+            });
+<script>
