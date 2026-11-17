@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>島大キャリアナビ (テスト版)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* スムーズな画面遷移のための基本的なスタイル */
+        .screen {
+            display: none;
+        }
+        .screen.active {
+            display: block;
+        }
+        body {
+            overscroll-behavior-y: contain; /* スワイプでの「戻る」を無効化 */
+        }
+    </style>
+</head>
+<body class="bg-gray-100">
+
+    <div id="app-container" class="max-w-md mx-auto bg-white min-h-screen relative">
+        <div id="login" class="screen active">
+            <div class="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center p-4">
+                <div class="bg-white rounded-2xl shadow-xl p-8 w-full max-w-md">
+                    <div class="text-center mb-8">
+                        <div class="w-16 h-16 bg-green-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <span class="text-white font-bold text-xl">島大</span>
+                        </div>
+                        <h1 class="text-2xl font-bold text-gray-800 mb-2">島大キャリアナビ</h1>
+                        <p class="text-gray-600 text-sm">学務情報システムと同じID・パスワードでログイン</p>
+                    </div>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">学生ID</label>
+                            <input type="text" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="学生IDを入力">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">パスワード</label>
+                            <input type="password" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="パスワードを入力">
+                        </div>
+                        <button id="login-button" class="w-full bg-blue-600 text-white py-3 rounded-lg font-medium hover:bg-blue-700 transition-colors">
+                            ログイン
+                        </button>
+                    </div>
+                    <div class="mt-6 text-center">
+                        <a href="#" class="text-blue-600 text-sm hover:underline">プライバシーポリシー</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="home" class="screen">
+            <div class="bg-gray-50 min-h-screen pb-20">
+                <div class="bg-white shadow-sm p-4">
+                    <div class="flex items-center justify-between">
+                        <h1 id="user-greeting" class="text-xl font-bold text-gray-800">こんにちは、山田太郎さん</h1>
+                        <i data-lucide="bell" class="w-6 h-6 text-gray-600"></i>
+                    </div>
+                </div>
+                <div class="p-4 space-y-6">
+                    <div class="bg-white rounded-xl shadow-sm p-4">
+                        <h2 class="font-bold text-gray-800 mb-3 flex items-center">
+                            <i data-lucide="bell" class="w-5 h-5 mr-2 text-blue-600"></i>
+                            キャリアセンターからのお知らせ
+                        </h2>
+                        <div class="bg-blue-50 p-3 rounded-lg">
+                            <p class="text-blue-800 font-medium">夏期インターンシップの募集を開始しました</p>
+                            <p class="text-blue-600 text-sm mt-1">申込締切：7月15日（月）17:00</p>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-xl shadow-sm p-4">
+                        <h2 class="font-bold text-gray-800 mb-3 flex items-center">
+                            <i data-lucide="calendar" class="w-5 h-5 mr-2 text-green-600"></i>
+                            もうすぐ開催のイベント
+                        </h2>
+                        <div id="home-events-list" class="space-y-3"></div>
+                    </div>
+                    <div class="bg-white rounded-xl shadow-sm p-4">
+                        <h2 class="font-bold text-gray-800 mb-3 flex items-center">
+                            <i data-lucide="message-square" class="w-5 h-5 mr-2 text-orange-600"></i>
+                            選考速報の新着投稿
+                        </h2>
+                        <div id="home-posts-list" class="space-y-2"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+
+        <div id="board" class="screen">
+            <div class="bg-gray-50 min-h-screen pb-20">
+                <div class="bg-white shadow-sm p-4 sticky top-0">
+                    <h1 class="text-xl font-bold text-gray-800 mb-3">選考速報掲示板</h1>
+                    <p class="text-sm text-gray-600 mb-4">すべての投稿は匿名で、投稿者の個人情報は一切表示されません</p>
+                    <div class="relative">
+                        <i data-lucide="search" class="absolute left-3 top-3 w-5 h-5 text-gray-400"></i>
+                        <input type="text" placeholder="企業名や業界で検索" class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    </div>
+                </div>
+                <div id="board-posts-list" class="p-4 space-y-4"></div>
+                <button class="fixed bottom-20 right-4 w-14 h-14 bg-blue-600 text-white rounded-full shadow-lg flex items-center justify-center hover:bg-blue-700 transition-colors">
+                    <span class="text-2xl">+</span>
+                </button>
+            </div>
+        </div>
+
+        <div id="reports" class="screen">
+             <div class="bg-gray-50 min-h-screen pb-20">
+                <div class="bg-white shadow-sm p-4 sticky top-0">
+                    <h1 class="text-xl font-bold text-gray-800 mb-2">就活報告書アーカイブ</h1>
+                    <p class="text-gray-600 mb-4">先輩たちのリアルな体験談から学ぼう</p>
+                    <div class="relative">
+                         <i data-lucide="search" class="absolute left-3 top-3 w-5 h-5 text-gray-400"></i>
+                        <input type="text" placeholder="企業名・業界・卒業年度で検索" class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    </div>
+                </div>
+                <div id="reports-list" class="p-4 space-y-4"></div>
+            </div>
+        </div>
+        
+        <div id="career" class="screen">
+            <div class="bg-gray-50 min-h-screen pb-20">
+                <div class="bg-white shadow-sm p-4">
+                    <h1 class="text-xl font-bold text-gray-800 mb-4">キャリアセンター・ハブ</h1>
+                    <button class="w-full bg-green-600 text-white py-4 rounded-xl font-bold text-lg hover:bg-green-700 transition-colors mb-4">
+                        キャリア相談を予約する
+                    </button>
+                </div>
+                <div class="p-4 space-y-4">
+                    <div class="bg-white rounded-xl shadow-sm p-4">
+                        <h2 class="font-bold text-gray-800 mb-3">主要サービス</h2>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div class="p-4 rounded-lg bg-blue-50 border border-blue-200 hover:bg-blue-100 transition-colors cursor-pointer">
+                                <i data-lucide="users" class="w-8 h-8 text-blue-600 mb-2"></i>
+                                <p class="font-medium text-blue-800">就活相談</p>
+                            </div>
+                            <div class="p-4 rounded-lg bg-green-50 border border-green-200 hover:bg-green-100 transition-colors cursor-pointer">
+                                <i data-lucide="message-square" class="w-8 h-8 text-green-600 mb-2"></i>
+                                <p class="font-medium text-green-800">模擬面接予約</p>
+                            </div>
+                            <div class="p-4 rounded-lg bg-purple-50 border border-purple-200 hover:bg-purple-100 transition-colors cursor-pointer">
+                                <i data-lucide="building-2" class="w-8 h-8 text-purple-600 mb-2"></i>
+                                <p class="font-medium text-purple-800">ESチェック</p>
+                            </div>
+                            <div class="p-4 rounded-lg bg-orange-50 border border-orange-200 hover:bg-orange-100 transition-colors cursor-pointer">
+                                <i data-lucide="file-text" class="w-8 h-8 text-orange-600 mb-2"></i>
+                                <p class="font-medium text-orange-800">各種ガイダンス</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-xl shadow-sm p-4">
+                        <h2 class="font-bold text-gray-800 mb-3">お問い合わせ</h2>
+                        <div class="space-y-2 text-gray-600">
+                            <p><strong>開室時間:</strong> 平日 8:30-17:15</p>
+                            <p><strong>電話:</strong> 08xx-xx-xxxx</p>
+                            <p><strong>場所:</strong> 学生センター1階</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="bottom-nav" class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white border-t border-gray-200 px-4 py-2" style="display: none;">
+            <div class="flex justify-around">
+                <button data-screen="home" class="nav-button flex flex-col items-center py-2 px-3 rounded-lg transition-colors text-blue-600 bg-blue-50">
+                    <i data-lucide="home" class="w-6 h-6 mb-1"></i>
+                    <span class="text-xs">ホーム</span>
+                </button>
+                <button data-screen="events" class="nav-button flex flex-col items-center py-2 px-3 rounded-lg transition-colors text-gray-600">
+                    <i data-lucide="calendar" class="w-6 h-6 mb-1"></i>
+                    <span class="text-xs">イベント</span>
+                </button>
+                <button data-screen="board" class="nav-button flex flex-col items-center py-2 px-3 rounded-lg transition-colors text-gray-600">
+                    <i data-lucide="message-square" class="w-6 h-6 mb-1"></i>
+                    <span class="text-xs">掲示板</span>
+                </button>
+                <button data-screen="reports" class="nav-button flex flex-col items-center py-2 px-3 rounded-lg transition-colors text-gray-600">
+                    <i data-lucide="file-text" class="w-6 h-6 mb-1"></i>
+                    <span class="text-xs">報告書</span>
+                </button>
+                <button data-screen="career" class="nav-button flex flex-col items-center py-2 px-3 rounded-lg transition-colors text-gray-600">
+                    <i data-lucide="building-2" class="w-6 h-6 mb-1"></i>
+                    <span class="text-xs">キャリア</span>
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+
+    <script>
+        
+        // ログインしているユーザーの情報（仮）
+        const userProfile = {
+            name: '就活太郎',
+            department: '総合理工学部',
+        };
+
+        // イベント情報のリスト（仮）
+        const mockEvents = [
+            { id: 1, title: '筆記試験対策ガイダンス', date: '6/30', time: '13:00-14:30', location: '大学会館', type: '対面' },
+            { id: 2, title: 'インターンシップ事前指導', date: '7/2', time: '10:00-11:30', location: 'オンライン', type: 'オンライン' },
+            { id: 3, title: '企業説明会（IT業界）', date: '7/5', time: '15:00-17:00', location: '学生センター', type: '対面' }
+        ];
+
+        // 掲示板の投稿リスト（仮）
+        const mockPosts = [
+            { id: 1, title: '〇〇株式会社 一次面接レポート', comments: 12, helpful: 8 },
+            { id: 2, title: '△△業界 グループディスカッションのテーマ', comments: 5, helpful: 15 },
+            { id: 3, title: '面接でよく聞かれる質問まとめ', comments: 23, helpful: 31 }
+        ];
+
+        // 就活報告書のリスト（仮）
+        const mockReports = [
+            { id: 1, title: '地方銀行への就職体験記', company: '島根銀行', department: '法文学部', year: '2023' },
+            { id: 2, title: 'IT企業でのインターンシップ', company: 'テックカンパニー', department: '総合理工学部', year: '2023' },
+            { id: 3, title: '公務員試験合格体験談', company: '島根県庁', department: '人間科学部', year: '2022' }
+        ];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            //ボタンを動作させるための処理
+            const loginButton = document.getElementById('login-button');
+            const navButtons = document.querySelectorAll('.nav-button');
+
+            // 「ログイン」ボタンが押されたときの処理
+            loginButton.addEventListener('click', () => {
+                document.getElementById('bottom-nav').style.display = 'block';
+                // ホーム画面に移動
+                navigateTo('home');
+            });
+
+            // 下のナビゲーションバーの各ボタンが押されたときの処理
+            navButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    // どのボタンが押されたかIDを取得して
+                    const screenId = button.getAttribute('data-screen');
+                    // その画面に移動
+                    navigateTo(screenId);
+                });
+            });
+            
+            // アプリで表示するリストなどの見た目
+            renderAllContent();
+
+            //まずログイン画面を表示。
+            navigateTo('login', true);
+        });
+
+        // ▼ ここから下は、アプリの具体的な動きを作るための関数 ▼
+
+
+        function navigateTo(screenId, isLoginScreen = false) {
+            //全部の画面を隠します。
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+
+            // 目的の画面だけを表示させる。
+            const targetScreen = document.getElementById(screenId);
+            if (targetScreen) {
+                targetScreen.classList.add('active');
+                window.scrollTo(0, 0); 
+            }
+
+            if (!isLoginScreen) {
+                updateNavStyles(screenId);
+            }
+        }
+        
+
+        function updateNavStyles(activeScreenId) {
+            document.querySelectorAll('.nav-button').forEach(button => {
+                // もし、このボタンが表示すべき画面のボタンだったら
+                if (button.dataset.screen === activeScreenId) {
+                    button.classList.add('text-blue-600', 'bg-blue-50');
+                    button.classList.remove('text-gray-600');
+                } else {
+                    button.classList.remove('text-blue-600', 'bg-blue-50');
+                    button.classList.add('text-gray-600');
+                }
+            });
+        }
+        
+    
+        function renderAllContent() {
+            // --- 1. ホーム画面のコンテンツ作成 ---
+            document.getElementById('user-greeting').textContent = `こんにちは、${userProfile.name}さん`;
+            const homeEventsList = document.getElementById('home-events-list');
+            homeEventsList.innerHTML = mockEvents.slice(0, 2).map(event => `
+                <div class="border border-gray-200 rounded-lg p-3 hover:bg-gray-50 transition-colors">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="font-medium text-gray-800">${event.date} ${event.title}</p>
+                            <p class="text-sm text-gray-600 flex items-center mt-1">
+                                <i data-lucide="clock" class="w-4 h-4 mr-1"></i>
+                                ${event.time} | ${event.location}
+                            </p>
+                        </div>
+                        <span class="px-2 py-1 rounded-full text-xs ${event.type === 'オンライン' ? 'bg-purple-100 text-purple-700' : 'bg-green-100 text-green-700'}">
+                            ${event.type}
+                        </span>
+                    </div>
+                </div>
+            `).join('');
+
+            const homePostsList = document.getElementById('home-posts-list');
+            homePostsList.innerHTML = mockPosts.slice(0, 3).map(post => `
+                <div class="flex items-center justify-between p-2 hover:bg-gray-50 rounded-lg transition-colors">
+                    <p class="text-gray-800 flex-1">${post.title}</p>
+                    <div class="flex items-center text-sm text-gray-500">
+                        <i data-lucide="message-square" class="w-4 h-4 mr-1"></i>
+                        ${post.comments}
+                    </div>
+                </div>
+            `).join('');
+
+
+            // --- 2. イベント一覧画面のコンテンツ作成 ---
+            const eventsList = document.getElementById('events-list');
+            eventsList.innerHTML = mockEvents.map(event => `
+                <div class="bg-white rounded-xl shadow-sm p-4 hover:shadow-md transition-shadow">
+                    <div class="flex items-start justify-between">
+                        <div class="flex-1">
+                            <h3 class="font-bold text-gray-800 mb-2">${event.title}</h3>
+                            <div class="space-y-1 text-sm text-gray-600">
+                                <p class="flex items-center">
+                                    <i data-lucide="calendar" class="w-4 h-4 mr-2"></i>
+                                    ${event.date} ${event.time}
+                                </p>
+                                <p class="flex items-center">
+                                    <i data-lucide="map-pin" class="w-4 h-4 mr-2"></i>
+                                    ${event.location}
+                                </p>
+                            </div>
+                        </div>
+                        <div class="ml-4 text-center">
+                            <span class="px-3 py-1 rounded-full text-xs font-medium ${event.type === 'オンライン' ? 'bg-purple-100 text-purple-700' : 'bg-green-100 text-green-700'}">
+                                ${event.type}
+                            </span>
+                            <button class="mt-2 block w-full px-4 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700 transition-colors">
+                                興味あり
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            // --- 3. 掲示板画面のコンテンツ作成 ---
+            const boardPostsList = document.getElementById('board-posts-list');
+            boardPostsList.innerHTML = mockPosts.map(post => `
+                 <div class="bg-white rounded-xl shadow-sm p-4 hover:shadow-md transition-shadow">
+                    <h3 class="font-bold text-gray-800 mb-2">${post.title}</h3>
+                    <div class="flex items-center justify-between text-sm text-gray-600">
+                        <div class="flex items-center space-x-4">
+                            <span class="flex items-center">
+                                <i data-lucide="message-square" class="w-4 h-4 mr-1"></i>
+                                ${post.comments} コメント
+                            </span>
+                            <span class="flex items-center">
+                                <i data-lucide="thumbs-up" class="w-4 h-4 mr-1"></i>
+                                ${post.helpful} 参考になった
+                            </span>
+                        </div>
+                        <i data-lucide="chevron-right" class="w-5 h-5"></i>
+                    </div>
+                </div>
+            `).join('');
+            
+            // --- 4. 報告書画面のコンテンツ作成 ---
+            const reportsList = document.getElementById('reports-list');
+            reportsList.innerHTML = mockReports.map(report => `
+                 <div class="bg-white rounded-xl shadow-sm p-4 hover:shadow-md transition-shadow">
+                    <h3 class="font-bold text-gray-800 mb-2">${report.title}</h3>
+                    <div class="flex items-center justify-between">
+                        <div class="text-sm text-gray-600">
+                            <p>${report.company}</p>
+                            <p>${report.department} | ${report.year}年卒</p>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                             <i data-lucide="download" class="w-5 h-5 text-blue-600"></i>
+                             <i data-lucide="chevron-right" class="w-5 h-5 text-gray-400"></i>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            lucide.createIcons();
+        }
+    </script>
+
+</body>
+</html>

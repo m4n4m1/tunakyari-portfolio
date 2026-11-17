@@ -1,11 +1,32 @@
-<% content_for :title, "New event" %>
 
-<h1>New event</h1>
+<% content_for :title, "イベントを作成" %>
 
-<%= render "form", event: @event %>
+<div class="container mx-auto max-w-4xl px-4 py-8 text-gray-800">
 
-<br>
+  <div class="mb-6">
+    <%= link_to events_path, class: "text-sm text-blue-600 hover:text-blue-800" do %>
+      ← イベントカレンダーに戻る
+    <% end %>
+  </div>
 
-<div>
-  <%= link_to "Back to events", events_path %>
+  <div class="overflow-hidden rounded-2xl bg-white shadow-sm">
+
+    <div class="border-b border-gray-100 bg-blue-50 px-6 py-6 sm:px-8">
+      <p class="mb-2 text-sm font-medium text-blue-700">
+        EVENT
+      </p>
+      <h1 class="text-2xl font-bold text-gray-800 sm:text-3xl">
+        イベントを作成
+      </h1>
+      <p class="mt-2 text-sm text-gray-600">
+        イベントの情報を入力してください。
+      </p>
+    </div>
+
+    <div class="px-6 py-6 sm:px-8 sm:py-8">
+      <%= render "form", event: @event %>
+    </div>
+
+  </div>
 </div>
+

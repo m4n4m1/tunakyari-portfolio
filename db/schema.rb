@@ -25,6 +25,25 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_17_084420) do
     t.index ["user_id"], name: "index_events_on_user_id"
   end
 
+  create_table "interests", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.integer "event_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["event_id"], name: "index_interests_on_event_id"
+    t.index ["user_id"], name: "index_interests_on_user_id"
+  end
+
+  create_table "post_likes", force: :cascade do |t|
+    t.integer "post_id", null: false
+    t.integer "user_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["post_id", "user_id"], name: "index_post_likes_on_post_id_and_user_id", unique: true
+    t.index ["post_id"], name: "index_post_likes_on_post_id"
+    t.index ["user_id"], name: "index_post_likes_on_user_id"
+  end
+
   create_table "posts", force: :cascade do |t|
     t.string "title"
     t.string "body"
@@ -32,6 +51,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_17_084420) do
     t.integer "user_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "likes_count", default: 0, null: false
   end
 
   create_table "reports", force: :cascade do |t|
@@ -71,4 +91,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_17_084420) do
   end
 
   add_foreign_key "events", "users"
+  add_foreign_key "interests", "events"
+  add_foreign_key "interests", "users"
+  add_foreign_key "post_likes", "posts"
+  add_foreign_key "post_likes", "users"
 end

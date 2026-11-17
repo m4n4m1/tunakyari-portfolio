@@ -8,10 +8,11 @@
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
 
-     <script src="https://cdn.tailwindcss.com"></script>
-
     <%= yield :head %>
 
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
     <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
     <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
 
@@ -23,21 +24,40 @@
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>
+<div id="bottom-nav" class="fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-gray-200 px-4 py-2">
+      <div class="max-w-md mx-auto flex justify-around">
+        
+        <%= link_to posts_path, class: "nav-button flex flex-col items-center py-2 px-3 rounded-lg transition-colors #{current_page?(posts_path) ? 'text-blue-600 bg-blue-50' : 'text-gray-600 hover:bg-gray-50'}" do %>
+          <i data-lucide="home" class="w-6 h-6 mb-1"></i>
+          <span class="text-xs">ホーム</span>
+        <% end %>
 
-  <body>
-    <main class="pb-20">
-      <%= yield %>
-    </main>
+        <%= link_to events_path, class: "nav-button flex flex-col items-center py-2 px-3 rounded-lg transition-colors #{current_page?(events_path) ? 'text-blue-600 bg-blue-50' : 'text-gray-600 hover:bg-gray-50'}" do %>
+          <i data-lucide="calendar" class="w-6 h-6 mb-1"></i>
+          <span class="text-xs">イベント</span>
+        <% end %>
 
+        <%= link_to posts_path, class: "nav-button flex flex-col items-center py-2 px-3 rounded-lg transition-colors #{current_page?(posts_path) ? 'text-blue-600 bg-blue-50' : 'text-gray-600 hover:bg-gray-50'}" do %>
+          <i data-lucide="message-square" class="w-6 h-6 mb-1"></i>
+          <span class="text-xs">掲示板</span>
+        <% end %>
 
-    <% unless controller_name == "sessions"|| controller_name == "registrations"|| controller_name == "passwords" %>
-    <%= render "shared/footer_tabs" %>
-    <% end %>
-    <script src="https://unpkg.com/lucide@latest"></script>
+        <%= link_to reports_path, class: "nav-button flex flex-col items-center py-2 px-3 rounded-lg transition-colors #{current_page?(reports_path) ? 'text-blue-600 bg-blue-50' : 'text-gray-600 hover:bg-gray-50'}" do %>
+          <i data-lucide="file-text" class="w-6 h-6 mb-1"></i>
+          <span class="text-xs">報告書</span>
+        <% end %>
+
+        <%= link_to users_path, class: "nav-button flex flex-col items-center py-2 px-3 rounded-lg transition-colors #{current_page?(users_path) ? 'text-blue-600 bg-blue-50' : 'text-gray-600 hover:bg-gray-50'}" do %>
+          <i data-lucide="building-2" class="w-6 h-6 mb-1"></i>
+          <span class="text-xs">キャリア</span>
+        <% end %>
+
+      </div>
+    </div>
+
     <script>
-      document.addEventListener("turbo:load", () => {
-        lucide.createIcons();
-      });
+      lucide.createIcons();
     </script>
+    <%= yield %>
   </body>
 </html>
