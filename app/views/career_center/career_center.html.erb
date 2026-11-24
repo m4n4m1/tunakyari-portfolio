@@ -1,245 +1,117 @@
-<!DOCTYPE html>
-<html lang="ja">
+<%# app/views/career_center/career_center.html.erb %>
+<% content_for :title, "キャリアセンター" %>
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>島大キャリアナビ (テスト版)</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <style>
-        .screen {
-        display: none;
-        }
+<div class="min-h-screen bg-gray-50 pb-24">
+  <div class="mx-auto max-w-3xl">
+    <header class="bg-white p-4 shadow-sm">
+      <h1 class="text-xl font-bold text-gray-800">
+        キャリアセンター・ハブ
+      </h1>
 
-        .screen.active {
-        display: block;
-        }
+      <%= link_to "キャリア相談を予約する",
+            "https://career.shimane-u.ac.jp/gakusei/sien/syu-soudan.html",
+            target: "_blank",
+            rel: "noopener noreferrer",
+            class: "mt-4 block rounded-lg bg-green-600 py-3 text-center font-semibold text-white transition hover:bg-green-700" %>
+    </header>
 
-        body {
-        overscroll-behavior-y: contain;
-        }
-    </style>
-</head>
+    <div class="space-y-4 p-4">
+      <section class="rounded-xl border border-blue-200 bg-blue-50 p-4">
+        <div class="mb-2 flex items-center">
+          <i
+            data-lucide="shield-check"
+            class="mr-2 h-6 w-6 text-blue-600"
+            aria-hidden="true">
+          </i>
 
-<body class="bg-gray-100">
-
-    <div id="app-container" class="max-w-md mx-auto bg-white min-h-screen relative">
-        <div id="login" class="screen">
-            <div class="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center p-4">
-                <div class="bg-white rounded-2xl shadow-xl p-8 w-full max-w-md">
-                    <div class="text-center mb-8">
-                        <div class="w-16 h-16 bg-green-600 rounded-full flex items-center justify-center mx-auto mb-4">
-                            <span class="text-white font-bold text-xl">島大</span>
-                        </div>
-                        <h1 class="text-2xl font-bold text-gray-800 mb-2">島大キャリアナビ</h1>
-                        <p class="text-gray-600 text-sm">学務情報システムと同じID・パスワードでログイン</p>
-                    </div>
-                    <div class="space-y-4">
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-2">学生ID</label>
-                            <input type="text" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="学生IDを入力">
-                        </div>
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-2">パスワード</label>
-                            <input type="password" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="パスワードを入力">
-                        </div>
-                        <button id="login-button" class="w-full bg-blue-600 text-white py-3 rounded-lg font-medium hover:bg-blue-700 transition-colors">
-                            ログイン
-                        </button>
-                    </div>
-                    <div class="mt-6 text-center">
-                        <a href="#" class="text-blue-600 text-sm hover:underline">プライバシーポリシー</a>
-                    </div>
-                </div>
-            </div>
+          <h2 class="font-bold text-blue-800">
+            VPN接続サポート
+          </h2>
         </div>
 
-         <!-- ホーム画面 -->
-        <div id="home" class="screen">
-            <div class="min-h-screen flex items-center justify-center text-gray-700 text-xl">
-                ホーム画面（仮）
-            </div>
+        <p class="mb-3 text-sm leading-6 text-gray-700">
+          学外からキャリアセンターのサービスを利用する場合は、
+          島根大学VPN（GlobalProtect）への接続が必要になる場合があります。
+        </p>
+
+        <%= link_to "接続方法を確認する",
+              "https://www.g-ipc.shimane-u.ac.jp/_files/00416498/install_globalprotect_win_doragon.pdf",
+              target: "_blank",
+              rel: "noopener noreferrer",
+              class: "block rounded-lg bg-blue-600 py-2 text-center font-semibold text-white transition hover:bg-blue-700" %>
+      </section>
+
+      <section class="rounded-xl bg-white p-4 shadow-sm">
+        <h2 class="mb-3 font-bold text-gray-800">
+          主要サービス
+        </h2>
+
+        <div class="grid grid-cols-2 gap-3">
+          <%= link_to "https://career.shimane-u.ac.jp/gakusei/sien/syu-soudan.html",
+                target: "_blank",
+                rel: "noopener noreferrer",
+                class: "rounded-lg border border-blue-200 bg-blue-50 p-4 transition hover:bg-blue-100" do %>
+            <i
+              data-lucide="users"
+              class="mb-2 h-8 w-8 text-blue-600"
+              aria-hidden="true">
+            </i>
+            <p class="font-medium text-blue-800">就活相談</p>
+          <% end %>
+
+          <div class="rounded-lg border border-green-200 bg-green-50 p-4">
+            <i
+              data-lucide="message-square"
+              class="mb-2 h-8 w-8 text-green-600"
+              aria-hidden="true">
+            </i>
+            <p class="font-medium text-green-800">模擬面接予約</p>
+          </div>
+
+          <%= link_to es_pre_path,
+                class: "rounded-lg border border-purple-200 bg-purple-50 p-4 transition hover:bg-purple-100" do %>
+            <i
+              data-lucide="file-pen-line"
+              class="mb-2 h-8 w-8 text-purple-600"
+              aria-hidden="true">
+            </i>
+            <p class="font-medium text-purple-800">ESチェック</p>
+          <% end %>
+
+          <%= link_to events_path,
+                class: "rounded-lg border border-orange-200 bg-orange-50 p-4 transition hover:bg-orange-100" do %>
+            <i
+              data-lucide="file-text"
+              class="mb-2 h-8 w-8 text-orange-600"
+              aria-hidden="true">
+            </i>
+            <p class="font-medium text-orange-800">各種ガイダンス</p>
+          <% end %>
         </div>
+      </section>
 
-         <!-- キャリアセンター画面 -->
-        <div id="career" class="screen active">
-            <div class="bg-gray-50 min-h-screen pb-20">
-                <div class="bg-white shadow-sm p-4">
-                    <h1 class="text-xl font-bold text-gray-800 mb-4">キャリアセンター・ハブ</h1>
-                    <a href="https://career.shimane-u.ac.jp/gakusei/sien/syu-soudan.html" 
-                      target="_blank" 
-                      rel="noopener noreferrer"
-                      class="block bg-green-600 text-white text-center py-3 rounded-lg mt-4">
-                      キャリア相談を予約する
-                    </a>
-                </div>
-                <div class="p-4 space-y-4">
-                    <!-- VPN接続サポート -->
-                    <div class="bg-blue-50 border border-blue-200 rounded-xl p-4">
-                        <div class="flex items-center mb-2">
-                            <i data-lucide="shield-check"
-                                class="w-6 h-6 text-blue-600 mr-2"></i>
+      <section class="rounded-xl bg-white p-4 shadow-sm">
+        <h2 class="mb-3 font-bold text-gray-800">
+          お問い合わせ
+        </h2>
 
-                            <h2 class="font-bold text-blue-800">
-                                VPN接続サポート
-                            </h2>
-                        </div>
+        <dl class="space-y-2 text-gray-600">
+          <div class="flex gap-2">
+            <dt class="font-semibold">開館時間：</dt>
+            <dd>平日 8:15〜18:15</dd>
+          </div>
 
-                        <p class="text-sm text-gray-700 mb-3">
-                        学外からキャリアセンターのサービスを利用する場合は、
-                        島根大学VPN（GlobalProtect）への接続が必要になる場合があります。
-                        </p>
+          <div class="flex gap-2">
+            <dt class="font-semibold">電話：</dt>
+            <dd>0852-32-6061</dd>
+          </div>
 
-                        <a href="https://www.g-ipc.shimane-u.ac.jp/_files/00416498/install_globalprotect_win_doragon.pdf"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="block bg-blue-600 text-white text-center py-2 rounded-lg hover:bg-blue-700">
-                        接続方法を確認する
-                        </a>
-                    </div>
-
-                    <div class="bg-white rounded-xl shadow-sm p-4">
-                        <h2 class="font-bold text-gray-800 mb-3">主要サービス</h2>
-                        <div class="grid grid-cols-2 gap-3">
-                            <div class="p-4 rounded-lg bg-blue-50 border border-blue-200 hover:bg-blue-100 transition-colors cursor-pointer">
-                                <i data-lucide="users" class="w-8 h-8 text-blue-600 mb-2"></i>
-                                <p class="font-medium text-blue-800">就活相談</p>
-                            </div>
-                            <div class="p-4 rounded-lg bg-green-50 border border-green-200 hover:bg-green-100 transition-colors cursor-pointer">
-                                <i data-lucide="message-square" class="w-8 h-8 text-green-600 mb-2"></i>
-                                <p class="font-medium text-green-800">模擬面接予約</p>
-                            </div>
-                            <div class="p-4 rounded-lg bg-purple-50 border border-purple-200 hover:bg-purple-100 transition-colors cursor-pointer">
-                                <i data-lucide="building-2" class="w-8 h-8 text-purple-600 mb-2"></i>
-                                <p class="font-medium text-purple-800">ESチェック</p>
-                            </div>
-                            <div class="p-4 rounded-lg bg-orange-50 border border-orange-200 hover:bg-orange-100 transition-colors cursor-pointer">
-                                <i data-lucide="file-text" class="w-8 h-8 text-orange-600 mb-2"></i>
-                                <p class="font-medium text-orange-800">各種ガイダンス</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="bg-white rounded-xl shadow-sm p-4">
-                        <h2 class="font-bold text-gray-800 mb-3">お問い合わせ</h2>
-                        <div class="space-y-2 text-gray-600">
-                            <p><strong>開館時間:</strong> 平日 8:15-18:15</p>
-                            <p><strong>電話:</strong> 0852-32-6061</p>
-                            <p><strong>場所:</strong> 学生支援センター1階12番窓口</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        
-
-        <!-- 他のダミー画面 -->
-        <div id="events" class="screen">
-            <div class="min-h-screen flex items-center justify-center text-gray-700 text-xl">イベント画面（仮）</div>
-        </div>
-        <div id="board" class="screen">
-            <div class="min-h-screen flex items-center justify-center text-gray-700 text-xl">掲示板（仮）</div>
-        </div>
-        <div id="reports" class="screen">
-            <div class="min-h-screen flex items-center justify-center text-gray-700 text-xl">報告書（仮）</div>
-        </div>
-
-        <!-- 下部ナビゲーション -->
-        <div id="bottom-nav"
-            class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white border-t border-gray-200 px-4 py-2">
-            <div class="flex justify-around">
-            <button data-screen="home"
-                class="nav-button flex flex-col items-center py-2 px-3 rounded-lg transition-colors text-gray-600">
-                <i data-lucide="home" class="w-6 h-6 mb-1"></i>
-                <span class="text-xs">ホーム</span>
-            </button>
-            <button data-screen="events"
-                class="nav-button flex flex-col items-center py-2 px-3 rounded-lg transition-colors text-gray-600">
-                <i data-lucide="calendar" class="w-6 h-6 mb-1"></i>
-                <span class="text-xs">イベント</span>
-            </button>
-            <button data-screen="board"
-                class="nav-button flex flex-col items-center py-2 px-3 rounded-lg transition-colors text-gray-600">
-                <i data-lucide="message-square" class="w-6 h-6 mb-1"></i>
-                <span class="text-xs">掲示板</span>
-            </button>
-            <button data-screen="reports"
-                class="nav-button flex flex-col items-center py-2 px-3 rounded-lg transition-colors text-gray-600">
-                <i data-lucide="file-text" class="w-6 h-6 mb-1"></i>
-                <span class="text-xs">報告書</span>
-            </button>
-            <button data-screen="career"
-                class="nav-button flex flex-col items-center py-2 px-3 rounded-lg transition-colors text-blue-600 bg-blue-50">
-                <i data-lucide="building-2" class="w-6 h-6 mb-1"></i>
-                <span class="text-xs">キャリア</span>
-            </button>
-            </div>
-        </div>
+          <div class="flex gap-2">
+            <dt class="font-semibold">場所：</dt>
+            <dd>学生支援センター1階12番窓口</dd>
+          </div>
+        </dl>
+      </section>
     </div>
-
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-
-            // まずは、HTMLに書いたアイコン表示の命令（<i data-lucide="...">）を、実際のアイコン画像に変換します。
-            lucide.createIcons();
-
-            // 次に、いろんなボタンが押されたときに、ちゃんと動くように「仕掛け」を作っていきます。
-            const loginButton = document.getElementById('login-button');
-            const navButtons = document.querySelectorAll('.nav-button');
-
-            // 「ログイン」ボタンが押されたときの処理
-            loginButton.addEventListener('click', () => {
-                // 下のナビゲーションバーを表示して…
-                document.getElementById('bottom-nav').style.display = 'block';
-                // ホーム画面に移動！
-                navigateTo('home');
-            });
-
-            navButtons.forEach(button => {
-                button.addEventListener('click', () => {
-                    // どのボタンが押されたかIDを取得して…
-                    const screenId = button.getAttribute('data-screen');
-                    // その画面に移動！
-                    navigateTo(screenId);
-                });
-            });
-            
-            // アプリで表示するリストなどの見た目を、データをもとに作っておきます。
-            renderAllContent();
-
-            // さあ準備完了！ ユーザーには、まずログイン画面を見せましょう。
-            navigateTo('login', true);
-        });
-
-        function navigateTo(screenId, isLoginScreen = false) {
-            document.querySelectorAll('.screen').forEach(screen => {
-            screen.classList.remove('active');
-            });
-            const targetScreen = document.getElementById(screenId);
-            if (targetScreen) {
-            targetScreen.classList.add('active');
-            window.scrollTo(0, 0);
-            }
-            if (!isLoginScreen) {
-                updateNavStyles(screenId);
-            }
-            
-        }
-
-        function updateNavStyles(activeScreenId) {
-            document.querySelectorAll('.nav-button').forEach(button => {
-            if (button.dataset.screen === activeScreenId) {
-                button.classList.add('text-blue-600', 'bg-blue-50');
-                button.classList.remove('text-gray-600');
-            } else {
-                button.classList.remove('text-blue-600', 'bg-blue-50');
-                button.classList.add('text-gray-600');
-            }
-            });
-        }
-    
-    </script>
-
-</body>
-</html>
+  </div>
+</div>

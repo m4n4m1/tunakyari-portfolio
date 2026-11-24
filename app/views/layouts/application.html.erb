@@ -1,10 +1,13 @@
 <!DOCTYPE html>
-<html>
+<html lang="ja">
   <head>
-    <title><%= content_for(:title) || "Rails Tutorial" %></title>
-    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title><%= content_for(:title) || "つなキャリ" %></title>
+
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
+
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
 
@@ -12,52 +15,120 @@
 
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
-    
-    <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
-    <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
 
     <link rel="icon" href="/icon.png" type="image/png">
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/icon.png">
 
-    <%# Includes all stylesheet files in app/assets/stylesheets %>
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>
-<div id="bottom-nav" class="fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-gray-200 px-4 py-2">
-      <div class="max-w-md mx-auto flex justify-around">
-        
-        <%= link_to posts_path, class: "nav-button flex flex-col items-center py-2 px-3 rounded-lg transition-colors #{current_page?(posts_path) ? 'text-blue-600 bg-blue-50' : 'text-gray-600 hover:bg-gray-50'}" do %>
-          <i data-lucide="home" class="w-6 h-6 mb-1"></i>
-          <span class="text-xs">ホーム</span>
-        <% end %>
 
-        <%= link_to events_path, class: "nav-button flex flex-col items-center py-2 px-3 rounded-lg transition-colors #{current_page?(events_path) ? 'text-blue-600 bg-blue-50' : 'text-gray-600 hover:bg-gray-50'}" do %>
-          <i data-lucide="calendar" class="w-6 h-6 mb-1"></i>
-          <span class="text-xs">イベント</span>
-        <% end %>
+  <body class="bg-gray-50 text-gray-800 antialiased">
+    <main class="<%= devise_controller? ? "" : "pb-24" %>">
+      <%= yield %>
+    </main>
 
-        <%= link_to posts_path, class: "nav-button flex flex-col items-center py-2 px-3 rounded-lg transition-colors #{current_page?(posts_path) ? 'text-blue-600 bg-blue-50' : 'text-gray-600 hover:bg-gray-50'}" do %>
-          <i data-lucide="message-square" class="w-6 h-6 mb-1"></i>
-          <span class="text-xs">掲示板</span>
-        <% end %>
+    <% unless devise_controller? %>
+      <% active_tab =
+           case controller_name
+           when "home"
+             :home
+           when "events"
+             :events
+           when "posts"
+             :posts
+           when "es_pre"
+             :es_pre
+           when "career_center", "career"
+             :career
+           end %>
 
-        <%= link_to reports_path, class: "nav-button flex flex-col items-center py-2 px-3 rounded-lg transition-colors #{current_page?(reports_path) ? 'text-blue-600 bg-blue-50' : 'text-gray-600 hover:bg-gray-50'}" do %>
-          <i data-lucide="file-text" class="w-6 h-6 mb-1"></i>
-          <span class="text-xs">報告書</span>
-        <% end %>
+      <nav
+        id="bottom-nav"
+        class="fixed bottom-0 left-0 right-0 z-50 border-t border-gray-200 bg-white px-4 py-2"
+        aria-label="メインナビゲーション">
 
-        <%= link_to users_path, class: "nav-button flex flex-col items-center py-2 px-3 rounded-lg transition-colors #{current_page?(users_path) ? 'text-blue-600 bg-blue-50' : 'text-gray-600 hover:bg-gray-50'}" do %>
-          <i data-lucide="building-2" class="w-6 h-6 mb-1"></i>
-          <span class="text-xs">キャリア</span>
-        <% end %>
+        <div class="mx-auto flex max-w-md justify-around">
+          <%# ホーム %>
+          <%= link_to root_path,
+                class: "nav-button flex flex-col items-center rounded-lg px-3 py-2 transition-colors #{active_tab == :home ? 'bg-blue-50 text-blue-600' : 'text-gray-600 hover:bg-gray-50'}",
+                aria: {
+                  current: active_tab == :home ? "page" : nil
+                } do %>
+            <i
+              data-lucide="home"
+              class="mb-1 h-6 w-6"
+              aria-hidden="true">
+            </i>
+            <span class="text-xs">ホーム</span>
+          <% end %>
 
-      </div>
-    </div>
+          <%# イベント %>
+          <%= link_to events_path,
+                class: "nav-button flex flex-col items-center rounded-lg px-3 py-2 transition-colors #{active_tab == :events ? 'bg-blue-50 text-blue-600' : 'text-gray-600 hover:bg-gray-50'}",
+                aria: {
+                  current: active_tab == :events ? "page" : nil
+                } do %>
+            <i
+              data-lucide="calendar"
+              class="mb-1 h-6 w-6"
+              aria-hidden="true">
+            </i>
+            <span class="text-xs">イベント</span>
+          <% end %>
+
+          <%# 掲示板 %>
+          <%= link_to posts_path,
+                class: "nav-button flex flex-col items-center rounded-lg px-3 py-2 transition-colors #{active_tab == :posts ? 'bg-blue-50 text-blue-600' : 'text-gray-600 hover:bg-gray-50'}",
+                aria: {
+                  current: active_tab == :posts ? "page" : nil
+                } do %>
+            <i
+              data-lucide="message-square"
+              class="mb-1 h-6 w-6"
+              aria-hidden="true">
+            </i>
+            <span class="text-xs">掲示板</span>
+          <% end %>
+
+          <%# ES対策 %>
+          <%= link_to es_pre_path,
+                class: "nav-button flex flex-col items-center rounded-lg px-3 py-2 transition-colors #{active_tab == :es_pre ? 'bg-blue-50 text-blue-600' : 'text-gray-600 hover:bg-gray-50'}",
+                aria: {
+                  current: active_tab == :es_pre ? "page" : nil
+                } do %>
+            <i
+              data-lucide="file-pen-line"
+              class="mb-1 h-6 w-6"
+              aria-hidden="true">
+            </i>
+            <span class="text-xs">ES対策</span>
+          <% end %>
+
+          <%# キャリア %>
+          <%= link_to career_path,
+                class: "nav-button flex flex-col items-center rounded-lg px-3 py-2 transition-colors #{active_tab == :career ? 'bg-blue-50 text-blue-600' : 'text-gray-600 hover:bg-gray-50'}",
+                aria: {
+                  current: active_tab == :career ? "page" : nil
+                } do %>
+            <i
+              data-lucide="building-2"
+              class="mb-1 h-6 w-6"
+              aria-hidden="true">
+            </i>
+            <span class="text-xs">キャリア</span>
+          <% end %>
+        </div>
+      </nav>
+    <% end %>
 
     <script>
-      lucide.createIcons();
+      document.addEventListener("turbo:load", () => {
+        if (window.lucide) {
+          window.lucide.createIcons();
+        }
+      });
     </script>
-    <%= yield %>
   </body>
 </html>
