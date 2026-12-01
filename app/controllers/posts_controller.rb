@@ -91,7 +91,4 @@ class PostsController < ApplicationController
     def post_params
       params.require(:post).permit(:title, :body, :company_name, :user_id)
     end
-
-
-
 end

@@ -1,4 +1,4 @@
 class CareerCenterController < ApplicationController
-  def index
+  def career_center
   end
 end

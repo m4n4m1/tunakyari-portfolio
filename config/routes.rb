@@ -1,38 +1,43 @@
 Rails.application.routes.draw do
+  devise_for :users
+  resources :users, path: "members"
+
+  # user2sを実際に使用する場合のみ有効化
   # devise_for :user2s
+
   resources :reports
-  resources :posts
-  
-  # eventsのリソース設定をブロックに変更し、toggle_interestを追加
-  resources :events do
-    member do
-      post :toggle_interest
-    end
+
+  resources :posts do
+    get :submitted, on: :collection
+    post :like, on: :member
   end
 
-  resources :users
-  
-  # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
+  resources :events do
+    post :toggle_interest, on: :member
+  end
 
-  # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
-  # Can be used by load balancers and uptime monitors to verify that the app is live.
-  get "up" => "rails/health#show", as: :rails_health_check
+  resources :users,
+            only: %i[index show edit update destroy]
 
-  # Render dynamic PWA files from app/views/pwa/* (remember to link manifest in application.html.erb)
-  # get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
-  # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
+  get "up",
+      to: "rails/health#show",
+      as: :rails_health_check
 
-  # Defines the root path route ("/")
-  # root "posts#index"
-<<<<<<< HEAD
+  # /loginでもDeviseのログイン画面を表示
+  get "/login",
+      to: redirect("/users/sign_in")
 
-  get "/login", to: "users#login"
+  get "/career",
+      to: "career_center#career_center",
+      as: :career
 
-  get "/career", to: "career_center#career_center"
-  #ホームへのルート
-  get "/", to: "home#home"
+  get "/career/roadmap",
+      to: "career#roadmap",
+      as: :career_roadmap
 
+  get "/es_pre",
+      to: "es_pre#es_pre",
+      as: :es_pre
+
+  root "home#home"
 end
-=======
-end
->>>>>>> origin/main

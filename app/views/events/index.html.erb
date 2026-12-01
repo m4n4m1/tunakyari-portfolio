@@ -1,87 +1,557 @@
-<script src="https://cdn.tailwindcss.com"></script>
-<p style="color: green"><%= notice %></p>
+<%# app/views/events/index.html.erb %>
 
-<% content_for :title, "Events" %>
+<% content_for :title, "イベントカレンダー" %>
 
-<div id="events" class="min-h-screen pb-20 bg-gray-50">
-  <div class="bg-white shadow-sm p-4 sticky top-0 z-10">
-    <div class="flex items-center justify-between mb-4">
-      <h1 class="text-xl font-bold text-gray-800">イベントカレンダー</h1>
-    </div>
+<style>
+  .card-radius {
+    border-radius: 1rem;
+  }
 
-    <div class="flex space-x-2 mb-4">
-      <%= link_to "全学部", events_path(request.query_parameters.merge(filter: nil)), class: "filter-button px-3 py-1 rounded-full text-sm #{params[:filter].blank? ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-700'}" %>
-      <%= link_to "対面", events_path(request.query_parameters.merge(filter: :in_person)), class: "filter-button px-3 py-1 rounded-full text-sm #{params[:filter] == 'in_person' ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-700'}" %>
-      <%= link_to "オンライン", events_path(request.query_parameters.merge(filter: :online)), class: "filter-button px-3 py-1 rounded-full text-sm #{params[:filter] == 'online' ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-700'}" %>
-      
-      <%= link_to "興味あり", events_path(request.query_parameters.merge(filter: :interested)), class: "filter-button px-3 py-1 rounded-full text-sm #{params[:filter] == 'interested' ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-700'}" %>
-    </div>
+  .shadow-soft {
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+  }
+</style>
 
-    <div id="date-selector" class="flex items-center justify-between mt-4">
-      <%= link_to events_path(request.query_parameters.merge(start_date: @start_date - 1.week)), class: "text-gray-600 text-sm hover:text-blue-600 px-2 py-1 rounded-md text-center" do %>
-        Last<br>1Week
-      <% end %>
+<div class="min-h-screen bg-gray-50 text-gray-800 antialiased">
+  <div class="container mx-auto max-w-6xl px-4 py-6">
 
-      <span id="week-display" class="font-bold text-gray-800 text-base">
-        <%= @start_date.strftime("%m/%d") %> ~ <%= @end_date.strftime("%m/%d") %>
-      </span>
-
-      <%= link_to events_path(request.query_parameters.merge(start_date: @start_date + 1.week)), class: "text-gray-600 text-sm hover:text-blue-600 px-2 py-1 rounded-md text-center" do %>
-        Next<br>1Week
-      <% end %>
-    </div>
-  </div>
-
-  <div id="events-list" class="p-4 space-y-4">
-    <% if @events.any? %>
-      <% @events.each do |event| %>
-        <div class="bg-white rounded-2xl shadow-xl max-w-md w-full mx-auto mb-6 p-6 relative">
-          <a href="<%= event_path(event) %>">
-            <%= render event %>
-          </a>
-          
-          <% is_interested = session[:interested_events]&.include?(event.id) %>
-      
-          <%= button_to toggle_interest_event_path(event), method: :post, class: "interest-button mt-2 px-3 py-1 rounded-lg text-white text-sm font-bold transition duration-200 #{is_interested ? 'bg-orange-500 hover:bg-orange-600' : 'bg-blue-600 hover:bg-blue-700'}" do %>
-            <% if is_interested %>
-              ★ 興味あり (済)
-            <% else %>
-              興味あり
-            <% end %>
-          <% end %>
-
-        </div>
-      <% end %>
-    <% else %>
-      <div class="text-center text-gray-500 py-10">
-        この期間のイベントはありません
+    <%# フラッシュメッセージ %>
+    <% if notice.present? %>
+      <div
+        role="status"
+        class="mb-4 rounded-lg border border-green-200 bg-green-50 p-3 text-green-800">
+        <%= notice %>
       </div>
     <% end %>
+
+    <% if alert.present? %>
+      <div
+        role="alert"
+        class="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-red-800">
+        <%= alert %>
+      </div>
+    <% end %>
+
+    <%# ヘッダー %>
+    <header class="card-radius sticky top-4 z-20 mb-6 bg-white p-4 shadow-sm">
+      <div class="flex items-center justify-between gap-4">
+        <h1 class="text-2xl font-bold text-gray-900">
+          イベントカレンダー
+        </h1>
+
+        <% if user_signed_in? %>
+          <%= link_to "イベントを作成",
+                new_event_path,
+                class: "hidden rounded-full bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-lg transition hover:bg-blue-700 sm:inline-flex" %>
+        <% end %>
+      </div>
+
+      <%# キーワード検索 %>
+      <%= form_with url: events_path,
+            method: :get,
+            class: "mt-4",
+            local: true do |form| %>
+
+        <%# 週・月表示と表示日を維持 %>
+        <%= form.hidden_field :view, value: @view_mode %>
+        <%= form.hidden_field :start_date, value: @start_date.to_s %>
+
+        <%# 現在のフィルターを維持 %>
+        <% if params[:filter].present? %>
+          <%= form.hidden_field :filter, value: params[:filter] %>
+        <% end %>
+
+        <div class="flex flex-col gap-2 sm:flex-row">
+          <div class="relative flex-1">
+            <label for="event-search" class="sr-only">
+              イベントを検索
+            </label>
+
+            <svg
+              aria-hidden="true"
+              class="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round">
+
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="m21 21-4.3-4.3"></path>
+            </svg>
+
+            <%= form.search_field :q,
+                  id: "event-search",
+                  value: params[:q],
+                  placeholder: "イベント名・内容・開催場所で検索",
+                  autocomplete: "off",
+                  class: "w-full rounded-lg border border-gray-300 bg-white py-2.5 pl-10 pr-4 text-sm text-gray-900 placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100" %>
+          </div>
+
+          <%= form.submit "検索",
+                class: "cursor-pointer rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700" %>
+
+          <% if params[:q].present? %>
+            <%= link_to "クリア",
+                  events_path(
+                    request.query_parameters.except(:q)
+                  ),
+                  class: "rounded-lg border border-gray-300 px-5 py-2.5 text-center text-sm font-semibold text-gray-700 transition hover:bg-gray-50" %>
+          <% end %>
+        </div>
+      <% end %>
+
+      <%# 検索結果件数 %>
+      <% if params[:q].present? %>
+        <div class="mt-3 rounded-lg bg-blue-50 px-4 py-2 text-sm text-blue-800">
+          「<span class="font-semibold"><%= params[:q] %></span>」の検索結果：
+          <span class="font-semibold"><%= @events.size %>件</span>
+        </div>
+      <% end %>
+
+      <%# 表示切り替えとフィルター %>
+      <div class="mt-4 flex flex-wrap items-center gap-3">
+        <%# 表示切り替え %>
+        <div class="flex items-center gap-2">
+          <%= link_to "週表示",
+                events_path(
+                  request.query_parameters.merge(
+                    view: "week",
+                    start_date: @start_date.to_s
+                  )
+                ),
+                class: "rounded-full px-3 py-1.5 text-sm transition #{@view_mode == 'week' ? 'bg-blue-100 font-semibold text-blue-700' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}" %>
+
+          <%= link_to "月表示",
+                events_path(
+                  request.query_parameters.merge(
+                    view: "month",
+                    start_date: @start_date.to_s
+                  )
+                ),
+                class: "rounded-full px-3 py-1.5 text-sm transition #{@view_mode == 'month' ? 'bg-blue-100 font-semibold text-blue-700' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}" %>
+        </div>
+
+        <%# イベントフィルター %>
+        <div class="flex flex-wrap items-center gap-2">
+          <%= link_to "すべて",
+                events_path(
+                  request.query_parameters.except(:filter)
+                ),
+                class: "rounded-full px-3 py-1.5 text-sm transition #{params[:filter].blank? ? 'bg-blue-100 font-semibold text-blue-700' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}" %>
+
+          <%= link_to "対面",
+                events_path(
+                  request.query_parameters.merge(filter: "in_person")
+                ),
+                class: "rounded-full px-3 py-1.5 text-sm transition #{params[:filter] == 'in_person' ? 'bg-blue-100 font-semibold text-blue-700' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}" %>
+
+          <%= link_to "オンライン",
+                events_path(
+                  request.query_parameters.merge(filter: "online")
+                ),
+                class: "rounded-full px-3 py-1.5 text-sm transition #{params[:filter] == 'online' ? 'bg-blue-100 font-semibold text-blue-700' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}" %>
+
+          <%= link_to "興味あり",
+                events_path(
+                  request.query_parameters.merge(filter: "interested")
+                ),
+                class: "rounded-full px-3 py-1.5 text-sm transition #{params[:filter] == 'interested' ? 'bg-blue-100 font-semibold text-blue-700' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}" %>
+        </div>
+      </div>
+
+      <%# 日付移動 %>
+      <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <% if @view_mode == "month" %>
+            <%= link_to "前の月",
+                  events_path(
+                    request.query_parameters.merge(
+                      view: "month",
+                      start_date: (@start_date - 1.month).to_s
+                    )
+                  ),
+                  class: "rounded-md px-2 py-1 text-sm text-gray-600 transition hover:bg-gray-100 hover:text-blue-600" %>
+
+            <div class="min-w-[110px] text-center font-bold text-gray-800">
+              <%= @start_date.strftime("%Y年%m月") %>
+            </div>
+
+            <%= link_to "次の月",
+                  events_path(
+                    request.query_parameters.merge(
+                      view: "month",
+                      start_date: (@start_date + 1.month).to_s
+                    )
+                  ),
+                  class: "rounded-md px-2 py-1 text-sm text-gray-600 transition hover:bg-gray-100 hover:text-blue-600" %>
+          <% else %>
+            <%= link_to "前の週",
+                  events_path(
+                    request.query_parameters.merge(
+                      view: "week",
+                      start_date: (@start_date - 1.week).to_s
+                    )
+                  ),
+                  class: "rounded-md px-2 py-1 text-sm text-gray-600 transition hover:bg-gray-100 hover:text-blue-600" %>
+
+            <div class="min-w-[120px] text-center font-bold text-gray-800">
+              <%= @start_date.strftime("%m/%d") %>
+              〜
+              <%= @end_date.strftime("%m/%d") %>
+            </div>
+
+            <%= link_to "次の週",
+                  events_path(
+                    request.query_parameters.merge(
+                      view: "week",
+                      start_date: (@start_date + 1.week).to_s
+                    )
+                  ),
+                  class: "rounded-md px-2 py-1 text-sm text-gray-600 transition hover:bg-gray-100 hover:text-blue-600" %>
+          <% end %>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <%= link_to "今日",
+                events_path(
+                  request.query_parameters.merge(
+                    view: @view_mode,
+                    start_date: Date.current.to_s
+                  )
+                ),
+                class: "rounded-lg border border-blue-200 bg-white px-3 py-1.5 text-sm font-medium text-blue-700 transition hover:bg-blue-50" %>
+
+          <div class="text-sm text-gray-500">
+            表示：
+            <%= @view_mode == "month" ? "月間" : "週間" %>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <%# メインコンテンツ %>
+    <main class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
+
+      <%# 左側：週表示または月表示 %>
+      <section class="space-y-6 lg:col-span-2">
+        <% if @view_mode == "week" %>
+          <%# 週表示 %>
+          <div id="events-list" class="space-y-6">
+            <% if @events.any? %>
+              <% @events.each do |event| %>
+                <article class="relative rounded-2xl bg-white p-6 shadow-soft">
+                  <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                    <%# イベント情報 %>
+                    <div class="min-w-0 flex-1">
+                      <%= link_to event_path(event),
+                            class: "block rounded-lg focus:outline-none" do %>
+                        <%= render event %>
+                      <% end %>
+                    </div>
+
+                    <%# 興味ありボタン %>
+                    <div class="flex-shrink-0">
+                      <% is_interested =
+                           session[:interested_events]&.include?(event.id) %>
+
+                      <%= button_to toggle_interest_event_path(event),
+                            method: :post,
+                            class: "inline-flex w-full items-center justify-center rounded-lg px-4 py-2 text-sm font-bold text-white transition sm:w-auto #{is_interested ? 'bg-orange-500 hover:bg-orange-600' : 'bg-blue-600 hover:bg-blue-700'}" do %>
+                        <%= is_interested ? "★ 興味あり（済）" : "興味あり" %>
+                      <% end %>
+                    </div>
+                  </div>
+                </article>
+              <% end %>
+            <% else %>
+              <div class="rounded-2xl bg-white px-6 py-10 text-center text-gray-500 shadow-soft">
+                <% if params[:q].present? %>
+                  <p class="font-medium text-gray-700">
+                    「<%= params[:q] %>」に一致するイベントはありません
+                  </p>
+
+                  <p class="mt-2 text-sm">
+                    検索語を短くするか、別の言葉で検索してください。
+                  </p>
+
+                  <%= link_to "検索条件をクリア",
+                        events_path(
+                          request.query_parameters.except(:q)
+                        ),
+                        class: "mt-4 inline-flex rounded-lg border border-blue-300 px-4 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-50" %>
+                <% elsif params[:filter].present? %>
+                  <p class="font-medium text-gray-700">
+                    選択した条件に一致するイベントはありません
+                  </p>
+
+                  <%= link_to "フィルターを解除",
+                        events_path(
+                          request.query_parameters.except(:filter)
+                        ),
+                        class: "mt-4 inline-flex rounded-lg border border-blue-300 px-4 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-50" %>
+                <% else %>
+                  <p class="font-medium">
+                    この期間のイベントはありません
+                  </p>
+
+                  <p class="mt-2 text-sm">
+                    前後の週を確認してみてください。
+                  </p>
+                <% end %>
+              </div>
+            <% end %>
+          </div>
+
+        <% else %>
+          <%# 月表示の検索結果なし表示 %>
+          <% if params[:q].present? && @events.empty? %>
+            <div class="rounded-2xl bg-white px-6 py-8 text-center shadow-soft">
+              <p class="font-medium text-gray-700">
+                「<%= params[:q] %>」に一致するイベントはありません
+              </p>
+
+              <p class="mt-2 text-sm text-gray-500">
+                検索語を短くするか、別の言葉で検索してください。
+              </p>
+
+              <%= link_to "検索条件をクリア",
+                    events_path(
+                      request.query_parameters.except(:q)
+                    ),
+                    class: "mt-4 inline-flex rounded-lg border border-blue-300 px-4 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-50" %>
+            </div>
+          <% end %>
+
+          <%# 月表示 %>
+          <div class="overflow-x-auto rounded-2xl bg-white p-4 shadow-soft">
+            <div class="min-w-[760px]">
+
+              <%# 曜日ヘッダー %>
+              <div class="mb-2 grid grid-cols-7 gap-2 text-xs">
+                <% %w(月 火 水 木 金 土 日).each_with_index do |day_name, index| %>
+                  <% day_color =
+                       if index == 5
+                         "text-blue-600"
+                       elsif index == 6
+                         "text-red-600"
+                       else
+                         "text-gray-600"
+                       end %>
+
+                  <div class="text-center font-medium <%= day_color %>">
+                    <%= day_name %>
+                  </div>
+                <% end %>
+              </div>
+
+              <%# 月間カレンダー %>
+              <div class="grid grid-cols-7 gap-2">
+                <% month_calendar_matrix(@start_date).each do |week| %>
+                  <% week.each do |date| %>
+                    <% is_current_month = date.month == @start_date.month %>
+                    <% is_today = date == Date.current %>
+                    <% events_for_day = @events_by_date&.fetch(date, []) || [] %>
+
+                    <div class="
+                      flex min-h-[120px] flex-col justify-start rounded-lg border p-2 transition
+                      <%= is_current_month ? 'bg-white' : 'bg-gray-50 text-gray-400' %>
+                      <%= is_today ? 'border-blue-500 bg-blue-50/40 ring-2 ring-blue-100' : 'border-gray-200' %>
+                    ">
+                      <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-1">
+                          <div class="
+                            flex h-8 w-8 items-center justify-center rounded-full text-sm font-semibold
+                            <%= is_today ? 'bg-blue-600 text-white shadow-sm' : '' %>
+                          ">
+                            <%= date.day %>
+                          </div>
+
+                          <% if is_today %>
+                            <span class="text-[11px] font-bold text-blue-700">
+                              今日
+                            </span>
+                          <% end %>
+                        </div>
+
+                        <% if events_for_day.any? %>
+                          <div class="rounded-full bg-blue-100 px-2 py-0.5 text-xs text-blue-700">
+                            <%= events_for_day.size %>件
+                          </div>
+                        <% end %>
+                      </div>
+
+                      <div class="mt-2 space-y-1 overflow-hidden text-xs">
+                        <% events_for_day.first(3).each do |event| %>
+                          <%= link_to event_path(event),
+                                class: "block truncate rounded px-1 py-0.5 text-gray-700 transition hover:bg-blue-50 hover:text-blue-600" do %>
+                            <span class="font-medium">
+                              <%= event.title %>
+                            </span>
+
+                            <% if event.time.present? %>
+                              <span class="text-gray-500">
+                                <%= event.time.strftime("%H:%M") %>
+                              </span>
+                            <% end %>
+                          <% end %>
+                        <% end %>
+
+                        <% if events_for_day.size > 3 %>
+                          <div class="mt-1 text-xs text-gray-500">
+                            <%= link_to "#{events_for_day.size - 3}件の他のイベント",
+                                  events_path(
+                                    request.query_parameters.merge(
+                                      view: "month",
+                                      start_date: @start_date.to_s,
+                                      day: date.to_s
+                                    )
+                                  ),
+                                  class: "text-blue-600 hover:underline" %>
+                          </div>
+                        <% end %>
+                      </div>
+                    </div>
+                  <% end %>
+                <% end %>
+              </div>
+            </div>
+          </div>
+        <% end %>
+      </section>
+
+      <%# 右側：直近のイベント情報 %>
+      <aside class="space-y-6">
+        <% if @next_event.present? %>
+          <section class="card-radius bg-white p-6 shadow-soft lg:sticky lg:top-28">
+            <div class="flex items-start justify-between gap-3">
+              <h2 class="text-lg font-semibold text-gray-900">
+                次回のイベント
+              </h2>
+
+              <div class="flex flex-col items-end gap-2">
+                <% if @next_event.admin_event? %>
+                  <span class="shrink-0 rounded-full bg-blue-100 px-2.5 py-1 text-xs font-semibold text-blue-700">
+                    公式イベント
+                  </span>
+                <% else %>
+                  <span class="shrink-0 rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-700">
+                    ユーザーイベント
+                  </span>
+                <% end %>
+
+                <% if @next_event.online? %>
+                  <span class="shrink-0 rounded-full bg-purple-100 px-2.5 py-1 text-xs font-medium text-purple-700">
+                    オンライン
+                  </span>
+                <% else %>
+                  <span class="shrink-0 rounded-full bg-green-100 px-2.5 py-1 text-xs font-medium text-green-700">
+                    対面
+                  </span>
+                <% end %>
+              </div>
+            </div>
+
+            <h3 class="mt-4 text-base font-bold leading-6 text-gray-900">
+              <%= @next_event.title %>
+            </h3>
+
+            <% if @next_event.body.present? %>
+              <div class="mt-2 text-sm leading-6 text-gray-600">
+                <%= simple_format(
+                      truncate(
+                        @next_event.body,
+                        length: 120,
+                        omission: "…"
+                      )
+                    ) %>
+              </div>
+            <% end %>
+
+            <dl class="mt-4 space-y-3 text-sm text-gray-600">
+              <div>
+                <dt class="font-medium text-gray-800">
+                  開催日時
+                </dt>
+
+                <dd class="mt-1">
+                  <time datetime="<%= @next_event.time.iso8601 %>">
+                    <%= @next_event.time
+                          .in_time_zone
+                          .strftime("%Y年%m月%d日 %H:%M") %>
+                  </time>
+                </dd>
+              </div>
+
+              <div>
+                <dt class="font-medium text-gray-800">
+                  開催場所
+                </dt>
+
+                <dd class="mt-1">
+                  <%= @next_event.place.presence ||
+                        (@next_event.online? ? "オンライン" : "会場未定") %>
+                </dd>
+              </div>
+            </dl>
+
+            <div class="mt-5">
+              <%= link_to "詳細を見る",
+                    event_path(@next_event),
+                    class: "inline-flex w-full items-center justify-center rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white transition hover:bg-blue-700" %>
+            </div>
+
+            <div class="mt-3">
+              <% is_next_event_interested =
+                   session[:interested_events]&.include?(@next_event.id) %>
+
+              <%= button_to toggle_interest_event_path(@next_event),
+                    method: :post,
+                    class: "inline-flex w-full items-center justify-center rounded-lg border px-4 py-2 text-sm font-semibold transition #{is_next_event_interested ? 'border-orange-300 bg-orange-50 text-orange-700 hover:bg-orange-100' : 'border-blue-300 text-blue-700 hover:bg-blue-50'}" do %>
+                <%= is_next_event_interested ?
+                      "★ 興味あり登録済み" :
+                      "☆ 興味ありに追加" %>
+              <% end %>
+            </div>
+          </section>
+        <% else %>
+          <section class="card-radius bg-white p-6 text-center shadow-soft">
+            <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-gray-100 text-xl">
+              📅
+            </div>
+
+            <h2 class="mt-4 text-lg font-semibold text-gray-900">
+              開催予定のイベントはありません
+            </h2>
+
+            <p class="mt-2 text-sm leading-6 text-gray-600">
+              新しいイベントが登録されると、ここに直近の予定が表示されます。
+            </p>
+
+            <% if user_signed_in? %>
+              <%= link_to "イベントを作成",
+                    new_event_path,
+                    class: "mt-5 inline-flex items-center justify-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700" %>
+            <% end %>
+          </section>
+        <% end %>
+      </aside>
+    </main>
+
+    <%# モバイル用イベント作成ボタン %>
+    <% if user_signed_in? %>
+      <div class="fixed bottom-6 right-4 z-30 sm:hidden">
+        <%= link_to "イベントを作成",
+              new_event_path,
+              class: "inline-flex rounded-full bg-blue-600 px-4 py-3 font-semibold text-white shadow-lg transition hover:bg-blue-700" %>
+      </div>
+    <% end %>
+
+    <footer class="mt-10 text-center text-sm text-gray-500">
+      主催：サンプルイベント実行委員会
+      <span aria-hidden="true">・</span>
+      お問い合わせ：info@example.com
+    </footer>
   </div>
 </div>
-
-<div class="fixed bottom-4 right-4">
-  <%= link_to "New event", new_event_path, class: "bg-blue-600 text-white px-4 py-2 rounded-full shadow-lg" %>
-</div>
-
-<script>
-            const navTargetMap = {
-                home: '/',
-                events: '/events',
-                board: '/posts',
-                reports: '/reports',
-                career: '/career'
-            };
-            navButtons.forEach(button => {
-                button.addEventListener('click', () => {
-                    const screenId = button.getAttribute('data-screen');
-                    const href = navTargetMap[screenId];
-                    if (href) {
-                        window.location.href = href;
-                        return;
-                    }
-                  
-                    navigateTo(screenId);
-                });
-            });
-<script>

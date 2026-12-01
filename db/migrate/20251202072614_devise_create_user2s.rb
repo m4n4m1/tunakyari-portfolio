@@ -2,6 +2,8 @@
 
 class DeviseCreateUser2s < ActiveRecord::Migration[8.0]
   def change
+    return if table_exists?(:user2s)
+
     create_table :user2s do |t|
       ## Database authenticatable
       t.string :email,              null: false, default: ""
@@ -25,20 +27,17 @@ class DeviseCreateUser2s < ActiveRecord::Migration[8.0]
       # t.string   :confirmation_token
       # t.datetime :confirmed_at
       # t.datetime :confirmation_sent_at
-      # t.string   :unconfirmed_email # Only if using reconfirmable
+      # t.string   :unconfirmed_email
 
       ## Lockable
-      # t.integer  :failed_attempts, default: 0, null: false # Only if lock strategy is :failed_attempts
-      # t.string   :unlock_token # Only if unlock strategy is :email or :both
+      # t.integer  :failed_attempts, default: 0, null: false
+      # t.string   :unlock_token
       # t.datetime :locked_at
-
 
       t.timestamps null: false
     end
 
-    add_index :user2s, :email,                unique: true
+    add_index :user2s, :email, unique: true
     add_index :user2s, :reset_password_token, unique: true
-    # add_index :user2s, :confirmation_token,   unique: true
-    # add_index :user2s, :unlock_token,         unique: true
   end
 end

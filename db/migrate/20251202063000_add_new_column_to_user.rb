@@ -1,6 +1,5 @@
-class AddNewColumnToUser < ActiveRecord::Migration[7.0]
+class AddNewColumnToUser < ActiveRecord::Migration[8.0]
   def change
-    # addcolumn :テーブル名, :カラム名, :データ型
-    add_column :Users, :password_digest, :string
+    add_column :users, :password_digest, :string unless column_exists?(:users, :password_digest)
   end
 end
