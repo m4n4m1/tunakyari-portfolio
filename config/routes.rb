@@ -1,5 +1,6 @@
 Rails.application.routes.draw do
   devise_for :users
+  resources :users, path: "members"
 
   # user2sを実際に使用する場合のみ有効化
   # devise_for :user2s

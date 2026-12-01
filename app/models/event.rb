@@ -2,6 +2,11 @@ class Event < ApplicationRecord
   # イベントを作成したユーザー
   belongs_to :user
 
+  # このイベントに興味を登録したユーザー
+  has_many :interests, dependent: :destroy
+  has_many :interested_users, through: :interests, source: :user
+
+
   # 1週間以内に開催されるイベント
   scope :within_one_week, -> {
     where(time: Time.current..1.week.from_now)
