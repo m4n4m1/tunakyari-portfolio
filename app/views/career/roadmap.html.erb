@@ -192,10 +192,25 @@
 
         <div class="bg-white rounded-xl shadow p-4 roadmap-card">
           <h4 class="font-semibold">関連リンク</h4>
+
           <ul class="mt-2 text-sm space-y-2">
-            <li><a href="#" class="text-indigo-600 hover:underline">キャリアセンターの相談予約</a></li>
-            <li><a href="#" class="text-indigo-600 hover:underline">エントリーシートのテンプレート</a></li>
-            <li><a href="#" class="text-indigo-600 hover:underline">面接対策資料</a></li>
+            <li>
+              <%= link_to "キャリアセンターの相談予約",
+                  career_path,
+                  class: "text-blue-600 hover:underline" %>
+            </li>
+
+            <li>
+              <%= link_to "エントリーシートのテンプレート",
+                  es_pre_path,
+                  class: "text-blue-600 hover:underline" %>
+            </li>
+
+            <li>
+              <%= link_to "就活ロードマップ",
+                  career_roadmap_path,
+                  class: "text-blue-600 hover:underline" %>
+            </li>
           </ul>
         </div>
       </aside>
