@@ -1,3 +1,4 @@
+
 <div id="es" class="bg-gray-50 min-h-screen pb-24">
 
   <div class="bg-white shadow-sm p-4 sticky top-0 z-10">
@@ -54,21 +55,45 @@
 
   let currentESCategory = "自分について";
 
+  // 自作質問の保存データ
+  const CUSTOM_QUESTIONS_KEY = "shimadai_es_custom_questions";
+
+  function getCustomQuestions() {
+    try {
+      return JSON.parse(
+        localStorage.getItem(CUSTOM_QUESTIONS_KEY) || "[]"
+      );
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveCustomQuestions(questions) {
+    localStorage.setItem(
+      CUSTOM_QUESTIONS_KEY,
+      JSON.stringify(questions)
+    );
+  }
+
+  // カテゴリの描画
   function renderESCategories() {
     const container = document.getElementById('es-categories');
     if (!container) return;
 
     container.innerHTML = '';
 
-    Object.keys(esData).forEach(category => {
+    const categories = [
+      ...Object.keys(esData),
+      "自分で作る"
+    ];
+
+    categories.forEach(category => {
       const button = document.createElement('button');
       const isActive = category === currentESCategory;
 
-      if (isActive) {
-        button.className = 'flex-shrink-0 px-4 py-2 rounded-full text-sm font-medium bg-blue-50 border border-blue-300 text-blue-700';
-      } else {
-        button.className = 'flex-shrink-0 px-4 py-2 rounded-full text-sm font-medium bg-white border border-gray-200 text-gray-600 hover:bg-gray-50';
-      }
+      button.className = isActive
+        ? 'flex-shrink-0 px-4 py-2 rounded-full text-sm font-medium bg-blue-50 border border-blue-300 text-blue-700'
+        : 'flex-shrink-0 px-4 py-2 rounded-full text-sm font-medium bg-white border border-gray-200 text-gray-600 hover:bg-gray-50';
 
       button.textContent = category;
 
@@ -83,11 +108,18 @@
     });
   }
 
+  // 質問一覧の描画
   function renderESQuestions() {
     const container = document.getElementById('es-question-list');
     if (!container) return;
 
     container.innerHTML = '';
+
+    // 自分で作るカテゴリ
+    if (currentESCategory === "自分で作る") {
+      renderCustomQuestions(container);
+      return;
+    }
 
     const questions = esData[currentESCategory] || [];
 
@@ -143,6 +175,7 @@
       container.appendChild(card);
     });
 
+    // 既存質問の回答保存
     container.querySelectorAll('.save-answer').forEach(button => {
       button.addEventListener('click', () => {
         const index = Number(button.dataset.index);
@@ -163,6 +196,204 @@
     });
   }
 
+  // 自作質問ページの描画
+  function renderCustomQuestions(container) {
+
+    const questions = getCustomQuestions();
+
+    const title = document.createElement('div');
+    title.innerHTML = `
+      <div class="mb-3">
+        <h2 class="font-bold text-gray-800 text-lg">自分で作る</h2>
+        <p class="text-xs text-gray-500 mt-1">
+          自分だけの質問を追加して回答を準備しよう
+        </p>
+      </div>
+    `;
+    container.appendChild(title);
+
+    // 質問追加フォーム
+    const form = document.createElement('div');
+    form.className = 'bg-white rounded-xl shadow-sm p-4';
+
+    form.innerHTML = `
+      <h3 class="font-medium text-gray-800 mb-3">
+        新しい質問を追加
+      </h3>
+
+      <textarea
+        id="custom-question-input"
+        class="w-full px-3 py-3 border border-gray-200 rounded-lg text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent"
+        style="min-height: 90px; resize: vertical;"
+        placeholder="質問を入力してください..."
+      ></textarea>
+
+      <div class="flex justify-end mt-3">
+        <button
+          type="button"
+          id="add-custom-question"
+          class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-5 py-2 rounded-lg transition-colors">
+          ＋ 質問を追加
+        </button>
+      </div>
+    `;
+
+    container.appendChild(form);
+
+    // 質問追加処理
+    form.querySelector('#add-custom-question').addEventListener('click', () => {
+      const input = document.getElementById('custom-question-input');
+      const question = input.value.trim();
+
+      if (!question) {
+        input.focus();
+        return;
+      }
+
+      const customQuestions = getCustomQuestions();
+
+      customQuestions.push({
+        id: Date.now().toString() + Math.random().toString(36).slice(2),
+        question: question
+      });
+
+      saveCustomQuestions(customQuestions);
+
+      renderESQuestions();
+    });
+
+    // 登録済み質問一覧
+    const listHeader = document.createElement('div');
+    listHeader.className = 'flex items-center justify-between mt-6 mb-3';
+
+    listHeader.innerHTML = `
+      <div>
+        <h3 class="font-bold text-gray-800">作成した質問</h3>
+        <p class="text-xs text-gray-500 mt-1">${questions.length}個の質問</p>
+      </div>
+    `;
+
+    container.appendChild(listHeader);
+
+    if (questions.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'bg-white rounded-xl p-8 text-center shadow-sm';
+
+      empty.innerHTML = `
+        <p class="text-gray-400 text-sm">
+          まだ質問がありません
+        </p>
+        <p class="text-gray-400 text-xs mt-2">
+          上の入力欄から質問を追加してみましょう
+        </p>
+      `;
+
+      container.appendChild(empty);
+      return;
+    }
+
+    // 質問カード
+    questions.forEach((item, index) => {
+
+      const answerKey = `shimadai_es_custom_answer_${item.id}`;
+      const savedAnswer = localStorage.getItem(answerKey) || '';
+
+      const card = document.createElement('div');
+      card.className = 'bg-white rounded-xl shadow-sm p-4';
+
+      card.innerHTML = `
+        <div class="flex gap-3 items-start">
+          <span class="flex-shrink-0 w-7 h-7 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center text-sm font-bold">
+            ${index + 1}
+          </span>
+
+          <div class="flex-1 min-w-0">
+            <h3 class="font-medium text-gray-800 leading-relaxed">
+              ${escapeHTML(item.question)}
+            </h3>
+          </div>
+
+          <button
+            type="button"
+            class="delete-custom-question text-xs text-gray-400 hover:text-red-500 flex-shrink-0"
+            data-id="${escapeHTML(item.id)}">
+            削除
+          </button>
+        </div>
+
+        <textarea
+          id="custom-answer-${escapeHTML(item.id)}"
+          class="w-full mt-4 px-3 py-3 border border-gray-200 rounded-lg text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent"
+          style="min-height: 140px; resize: vertical;"
+          placeholder="ここに回答を書いてください..."
+        >${escapeHTML(savedAnswer)}</textarea>
+
+        <div class="flex items-center justify-between mt-3">
+          <span id="custom-status-${escapeHTML(item.id)}"
+            class="text-xs text-gray-400">
+            ${savedAnswer ? '保存済み' : '未保存'}
+          </span>
+
+          <button
+            type="button"
+            class="save-custom-answer bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors"
+            data-id="${escapeHTML(item.id)}">
+            保存
+          </button>
+        </div>
+      `;
+
+      container.appendChild(card);
+    });
+
+    // 自作質問の回答保存
+    container.querySelectorAll('.save-custom-answer').forEach(button => {
+      button.addEventListener('click', () => {
+
+        const id = button.dataset.id;
+        const textarea = document.getElementById(`custom-answer-${id}`);
+        const status = document.getElementById(`custom-status-${id}`);
+
+        localStorage.setItem(
+          `shimadai_es_custom_answer_${id}`,
+          textarea.value
+        );
+
+        status.textContent = '保存しました ✓';
+        status.className = 'text-xs text-green-600 font-medium';
+
+        setTimeout(() => {
+          status.textContent = '保存済み';
+          status.className = 'text-xs text-gray-400';
+        }, 1500);
+      });
+    });
+
+    // 自作質問の削除
+    container.querySelectorAll('.delete-custom-question').forEach(button => {
+      button.addEventListener('click', () => {
+
+        const id = button.dataset.id;
+
+        if (!confirm('この質問を削除しますか？回答も削除されます。')) {
+          return;
+        }
+
+        const updatedQuestions = getCustomQuestions().filter(
+          item => item.id !== id
+        );
+
+        saveCustomQuestions(updatedQuestions);
+
+        localStorage.removeItem(
+          `shimadai_es_custom_answer_${id}`
+        );
+
+        renderESQuestions();
+      });
+    });
+  }
+
   function getStorageKey(category, index) {
     return `shimadai_es_${category}_${index}`;
   }
@@ -176,7 +407,7 @@
       .replaceAll("'", '&#039;');
   }
 
-  // ページ読み込みを待たず、すぐ表示する
+  // 初期表示
   renderESCategories();
   renderESQuestions();
 
